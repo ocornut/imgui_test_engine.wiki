@@ -37,7 +37,11 @@ void RegisterTests(ImGuiTestEngine* e)
 
 ### How it works: Overview
 
-Tests may be comprised of a "GuiFunc" and/or "TestFunc". Either are optional. 
+**The Test Engine generally attempts to simulate end-user inputs.** 
+<BR>It does so by writing to the ImGuiIO structure in ImGui::NewFrame(). 
+Some functions do take the liberty to use internal api to alter state, but the intent is to try to reduce those to a minimum.
+
+**Tests may be comprised of a "GuiFunc" and/or "TestFunc". Either are optional.** 
 - When writing tests for Dear ImGui yourself, your tests will generally use both "GuiFunc" and "TestFunc".
 - When writing tests for your own application, your tests will generally only use "TestFunc".
 - **GuiFunc** = run every frame to submit Dear ImGui contents. When testing your own application, you may not need a GuiFunc at all, as you will test the GUI already exposed by your application. The GuiFunc is mainly useful if you need to test adhoc pieces of GUI. The test suite for Dear ImGui uses GuiFuncs a lot but you may never need one yourself.
@@ -81,12 +85,14 @@ ImGuiTestEngine_ShutdownContext(engine);
 while (app_running)
 {
    [...]
-   ImGui::NewFrame(); // This will automatically call ImGuiTestEngine_PostNewFrame()
+   // This will automatically call ImGuiTestEngine_PreNewFrame() to override user inputs when automation is active.
+   // This will automatically call ImGuiTestEngine_PostNewFrame() to new GuiFunc() and TestFunc() when active.
+   ImGui::NewFrame();
    [...]
 
    // Rendering
    my_rendering_backend_swap();
-   ImGuiTestEngine_PostSwap(engine); // This is to support screen capturing functions
+   ImGuiTestEngine_PostSwap(engine); // This is mostly to support screen capturing functions
 
 }
 ```
