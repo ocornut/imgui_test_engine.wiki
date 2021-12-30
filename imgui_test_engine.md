@@ -37,8 +37,10 @@ void RegisterTests(ImGuiTestEngine* e)
 
 ### How it works: Overview
 
-Tests may be comprised of a "GuiFunc" and a "TestFunc"
-- **GuiFunc**: run every frame to submit Dear ImGui contents. When testing your own application, you may not need a GuiFunc at all, as you will test the GUI already exposed by your application. The GuiFunc is mainly useful if you need to test adhoc pieces of GUI. The test suite for Dear ImGui uses GuiFuncs a lot but you may never need it yourself.
+Tests may be comprised of a "GuiFunc" and/or "TestFunc". Either are optional. 
+- When writing tests for Dear ImGui yourself, your tests will generally use both GuiFunc and TestFunc.
+- When writing tests for your own application, your tests will generally only use TestFunc.
+- **GuiFunc**: run every frame to submit Dear ImGui contents. When testing your own application, you may not need a GuiFunc at all, as you will test the GUI already exposed by your application. The GuiFunc is mainly useful if you need to test adhoc pieces of GUI. The test suite for Dear ImGui uses GuiFuncs a lot but you may never need one yourself.
 - **TestFunc**: this is the driver code to automate interactions. Actions are currently exposed via a C++ API in the `ImGuiTestContext` class. The TestFunc runs on what is essentially a coroutine. Actions will frequently "yield" the coroutine, returning execution to your main thread. The coroutine will NEVER run in parallel with your main thread: they'll be always waiting each others using a mutex. The coroutine generally only runs a few lines of user code before returning execution to the main thread. Using a coroutine makes writing tests easier.
 
 **Initialization**
@@ -94,7 +96,7 @@ void ImGuiTestEngine_PostNewFrame()
     // Call user GuiFunc() if active
     ImGuiTestEngine_RunGuiFunc(engine);
 
-    // Switch to coroutine to execute one piece of TestFunc() until it yields
+    // Execute one piece of TestFunc() until it yields
     engine->IO.CoroutineFuncs->RunFunc(...);
 
     // [...] Various internal stuff
@@ -110,7 +112,7 @@ When running the coroutine what generally happens is:
 TL;DR; Main Thread and Coroutine thread ARE NEVER RUNNING IN PARALLEL.
 **The use of coroutine is simply a trick to make TestFunc() easier to write code for.**
 
-### Integration
+### Building
 
 (This section is incomplete)
 
