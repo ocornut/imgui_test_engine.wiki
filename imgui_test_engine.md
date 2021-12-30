@@ -1,0 +1,120 @@
+# Dear ImGui Tests/Automation Engine
+
+### Examples
+
+- [app_minimal/](https://github.com/ocornut/imgui_dev/tree/main/app_minimal) is a simple application showcasing how to integrate the test engine in your project.
+- [imgui_tests/](https://github.com/ocornut/imgui_dev/tree/main/imgui_tests) is used to test the Dear ImGui library itself. It may be useful as a reference of how to write tests.
+
+### Hello world
+
+```cpp
+void RegisterTests(ImGuiTestEngine* e)
+{
+    ImGuiTest* t = IM_REGISTER_TEST(e, "demo_tests", "test1");
+    t->GuiFunc = [](ImGuiTestContext* ctx)
+    {
+        ImGui::Begin("Test Window", NULL, ImGuiWindowFlags_NoSavedSettings);
+        ImGui::Text("Hello, automation world");
+        ImGui::Button("Click Me");
+        if (ImGui::TreeNode("Node"))
+        {
+            static bool b = false;
+            ImGui::Checkbox("Checkbox", &b);
+            ImGui::TreePop();
+        }
+        ImGui::End();
+    };
+    t->TestFunc = [](ImGuiTestContext* ctx)
+    {
+        ctx->SetRef("Test Window");
+        ctx->ItemClick("Click Me");
+        ctx->ItemOpen("Node");
+        ctx->ItemCheck("Node/Checkbox");
+        ctx->ItemUncheck("Node/Checkbox");
+    };
+}
+```
+
+### How it works: Overview
+
+Tests may be comprised of a "GuiFunc" and a "TestFunc"
+- **GuiFunc**: run every frame to submit Dear ImGui contents. When testing your own application, you may not need a GuiFunc at all, as you will test the GUI already exposed by your application. The GuiFunc is mainly useful if you need to test adhoc pieces of GUI. The test suite for Dear ImGui uses GuiFuncs a lot but you may never need it yourself.
+- **TestFunc**: this is the driver code to automate interactions. Actions are currently exposed via a C++ API in the `ImGuiTestContext` class. The TestFunc runs on what is essentially a coroutine. Actions will frequently "yield" the coroutine, returning execution to your main thread. The coroutine will NEVER run in parallel with your main thread: they'll be always waiting each others using a mutex. The coroutine generally only runs a few lines of user code before returning execution to the main thread. Using a coroutine makes writing tests easier.
+
+**Initialization**
+```cpp
+// Initialize Dear ImGui and related backends
+ImGui::CreateContext();
+[...]
+
+// Initialize Test Engine
+ImGuiTestEngine* engine = ImGuiTestEngine_CreateContext(ImGui::GetCurrentContext());
+ImGuiTestEngineIO& test_io = ImGuiTestEngine_GetIO(engine);
+test_io.ConfigVerboseLevel = ImGuiTestVerboseLevel_Info;
+test_io.ConfigVerboseLevelOnError = ImGuiTestVerboseLevel_Debug;
+[...]
+
+// Register Tests
+RegisterMyTests(engine);
+
+// Start test engine
+ImGuiTestEngine_Start(engine);
+```
+
+**Shutdown**
+
+```cpp
+// May block until TestFunc thread/coroutine joins
+ImGuiTestEngine_Stop(engine);
+
+// We shutdown the Dear ImGui context _before_ the test engine context, so .ini data may be saved.
+ImGui::DestroyContext();
+ImGuiTestEngine_ShutdownContext(engine);
+```
+
+**Main loop**
+```cpp
+while (app_running)
+{
+   [...]
+   ImGui::NewFrame(); // This will automatically call ImGuiTestEngine_PostNewFrame()
+   [...]
+
+   // Rendering
+   my_rendering_backend_swap();
+   ImGuiTestEngine_PostSwap(engine); // This is to support screen capturing functions
+
+}
+```
+```cpp
+void ImGuiTestEngine_PostNewFrame()
+{
+    // [...] Various internal stuff
+
+    // Call user GuiFunc() if active
+    ImGuiTestEngine_RunGuiFunc(engine);
+
+    // Switch to coroutine to execute one piece of TestFunc() until it yields
+    engine->IO.CoroutineFuncs->RunFunc(...);
+
+    // [...] Various internal stuff
+}
+```
+
+When running the coroutine what generally happens is:
+- Main thread release a mutex.
+- The coroutine thread wakes up, take the mutex, resume executing TestFunc().
+- After one or a few lines in the TestFunc(), an action generally requires a yield.
+- The coroutine thread release the mutex.
+- Main thread wakes up.
+TL;DR; Main Thread and Coroutine thread ARE NEVER RUNNING IN PARALLEL.
+**The use of coroutine is simply a trick to make TestFunc() easier to write code for.**
+
+### Integration
+
+(This section is incomplete)
+
+- Link your app with all source files in `imgui_test_engine/` and `imgui_test_engine/third_party/`.
+- `implot` is embedded in `imgui_test_engine/third_party/` and will be used if `IMGUI_TEST_ENGINE_ENABLE_IMPLOT` is defined in your configuration file. You may use your own copy.
+- You need to provide an implementation for `ImGuiTestCoroutineInterface` or you may `#define IMGUI_TEST_ENGINE_ENABLE_COROUTINE_STDTHREAD_IMPL` in your configuration file to use a default implementation using `std::thread`. We use `std::thread` as convenience because it is highly portable nowadays (more so than coroutine implementation). 
+
