@@ -128,3 +128,15 @@ TL;DR; Main Thread and Coroutine thread ARE NEVER RUNNING IN PARALLEL.
 - `implot` is embedded in `imgui_test_engine/third_party/` and will be used if `IMGUI_TEST_ENGINE_ENABLE_IMPLOT` is defined in your configuration file. You may use your own copy.
 - You need to provide an implementation for `ImGuiTestCoroutineInterface` or you may `#define IMGUI_TEST_ENGINE_ENABLE_COROUTINE_STDTHREAD_IMPL` in your configuration file to use a default implementation using `std::thread`. We use `std::thread` as convenience because it is highly portable nowadays (more so than coroutine implementation). 
 
+### Result export
+
+Test results may be exported as [junit XML](https://llg.cubic.org/docs/junit/) file.
+To export test results in this format, configure test engine as follows:
+
+```cpp
+ImGuiTestEngineIO& test_io = ImGuiTestEngine_GetIO(engine);
+test_io.ExportResultsFile = "output_file.xml";
+test_io.ExportResultsFormat = ImGuiTestEngineExportFormat_JUnitXml;
+```
+
+Results will be saved in specified output file and can be consumed by third party tools.
