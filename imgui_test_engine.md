@@ -140,3 +140,29 @@ test_io.ExportResultsFormat = ImGuiTestEngineExportFormat_JUnitXml;
 ```
 
 Results will be saved in specified output file and can be consumed by third party tools.
+
+
+### Jenkins
+
+To display test statistics in [Jenkins](https://www.jenkins.io/), follow these steps:
+
+<details>
+<summary>1. Make sure junit plugin is enabled.</summary>
+
+![image](https://user-images.githubusercontent.com/19151258/150775561-395fa243-8bc8-4d51-bf5b-c2c5b663f254.png)
+
+</details>
+
+<details>
+<summary>2. Enable junit result publishing in project post-build actions.</summary>
+
+![image](https://user-images.githubusercontent.com/19151258/150775093-263d7109-3b8c-4f14-be00-8915c22d17cc.png)
+
+</details>
+
+<details>
+<summary>3. Specify a path to XML output file.</summary>
+
+![image](https://user-images.githubusercontent.com/19151258/150776202-e1a87f76-99b1-4e89-997f-761ba20c47e7.png)
+
+</details>
