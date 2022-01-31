@@ -90,6 +90,9 @@ while (app_running)
    ImGui::NewFrame();
    [...]
 
+   // Optionally: show test engine UI
+   ImGuiTestEngine_ShowTestEngineWindows();
+
    // Rendering
    my_rendering_backend_swap();
    ImGuiTestEngine_PostSwap(engine); // This is mostly to support screen capturing functions
