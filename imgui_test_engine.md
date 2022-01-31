@@ -99,6 +99,10 @@ while (app_running)
 
 }
 ```
+
+Because the test engine has registered most hooks, its internal functions will be called by ImGui functions.
+E.g. `ImGui::NewFrame()` will automatically call `ImGuiTestEngine_PostNewFrame()`. For reference this is what it does:
+
 ```cpp
 void ImGuiTestEngine_PostNewFrame()
 {
