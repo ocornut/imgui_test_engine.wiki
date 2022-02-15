@@ -1,4 +1,4 @@
-## Using Screen/Video Capture
+## Using Screen/Video Captures
 
 ### Setup
 - Tips: try screenshots before video (simpler as video depend on FFMPEG).
