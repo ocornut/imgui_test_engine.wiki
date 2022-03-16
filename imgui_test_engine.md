@@ -42,7 +42,7 @@ void RegisterTests(ImGuiTestEngine* e)
 Some functions do take the liberty to use internal api to alter state, but the intent is to try to reduce those to a minimum.
 
 **Tests may be comprised of a "GuiFunc" and/or "TestFunc". Either are optional.** 
-- When writing tests for Dear ImGui yourself, your tests will generally use both "GuiFunc" and "TestFunc".
+- When writing tests for Dear ImGui itself, the tests will often use both "GuiFunc" and "TestFunc".
 - When writing tests for your own application, your tests will generally only use "TestFunc".
 - **GuiFunc** = run every frame to submit Dear ImGui contents. When testing your own application, you may not need a GuiFunc at all, as you will test the GUI already exposed by your application. The GuiFunc is mainly useful if you need to test adhoc pieces of GUI. The test suite for Dear ImGui uses GuiFuncs a lot but you may never need one yourself.
 - **TestFunc** = this is the driver code to script interactions. Actions are currently exposed via a C++ API in the `ImGuiTestContext` class. The TestFunc runs on what is essentially a coroutine. Actions will frequently "yield" the coroutine, returning execution to your main thread. The coroutine will NEVER run in parallel with your main thread: they'll be always waiting each others using a mutex. The coroutine generally only runs a few lines of user code before returning execution to the main thread. Using a coroutine makes writing tests easier. 
