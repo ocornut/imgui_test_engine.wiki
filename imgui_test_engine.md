@@ -6,8 +6,8 @@ This is a work-in-progress feature, it is expected that some API will change ove
 
 ### Examples
 
-- [app_minimal/](https://github.com/ocornut/imgui_dev/tree/main/app_minimal) is a simple application showcasing how to integrate the test engine in your project.
-- [imgui_tests/](https://github.com/ocornut/imgui_dev/tree/main/imgui_tests) is used to test the Dear ImGui library itself. It may be useful as a reference of how to write tests.
+- [app_minimal/](https://github.com/ocornut/imgui_test_engine/tree/main/app_minimal) is a simple application showcasing how to integrate the test engine in your project.
+- [imgui_tests/](https://github.com/ocornut/imgui_test_engine/tree/main/imgui_tests) is used to test the Dear ImGui library itself. It may be useful as a reference of how to write tests.
 
 ### My first test
 
