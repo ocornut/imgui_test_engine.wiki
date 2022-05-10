@@ -71,6 +71,9 @@ RegisterMyTests(engine);
 
 // Start test engine
 ImGuiTestEngine_Start(engine);
+
+// Optional: use default crash handler. You may use your own crash handler and call ImGuiTestEngine_CrashHandler() from it.
+ImGuiTestEngine_InstallCrashHandler();
 ```
 
 **Shutdown**
