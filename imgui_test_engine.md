@@ -53,6 +53,15 @@ Some functions do take the liberty to use internal api to alter state, but the i
 
 We can imagine in the future that the `ImGuiTestContext` API can be formalized as a language agnostic API with a dedicated file format able to store and express tests.
 
+** Building and Compile-Time Configuration
+
+- Link your app with all source files in `imgui_test_engine/` and `imgui_test_engine/third_party/`.
+- Add to your config file '#include "imgui_te_imconfig.h' or add equivalent configuration directives.
+- If you have a custom `IM_ASSERT()` macros, have it call `IM_TEST_ENGINE_ASSERT()`. See `imgui_te_imconfig.h` for references.
+- Optionally: `#define IMGUI_TEST_ENGINE_ENABLE_IMPLOT 1` is in your configuration file to add plotting of performance tests. You need to prvide your own copy of implot (imgui_tests/ embeds one, but not imgui_test_engine/ itself).
+- You need to provide an implementation for `ImGuiTestCoroutineInterface` or you may `#define IMGUI_TEST_ENGINE_ENABLE_COROUTINE_STDTHREAD_IMPL 1` in your configuration file to use a default implementation using `std::thread`. We use `std::thread` as convenience because it is highly portable nowadays (more so than coroutine implementation). 
+- Other configuration options are runtime, by poking in the ImGuiTestEngineIO structure.
+
 **Initialization**
 ```cpp
 // Initialize Dear ImGui and related backends
@@ -135,15 +144,6 @@ When running the coroutine what generally happens is:
 - Main thread wakes up.
 TL;DR; Main Thread and Coroutine thread ARE NEVER RUNNING IN PARALLEL.
 **The use of coroutine is simply a trick to make TestFunc() easier to write code for.**
-
-### Building and Compile-Time Configuration
-
-- Link your app with all source files in `imgui_test_engine/` and `imgui_test_engine/third_party/`.
-- Add to your config file '#include "imgui_te_imconfig.h' or add equivalent configuration directives.
-- If you have a custom `IM_ASSERT()` macros, have it call `IM_TEST_ENGINE_ASSERT()`. See `imgui_te_imconfig.h` for references.
-- Optionally: `#define IMGUI_TEST_ENGINE_ENABLE_IMPLOT 1` is in your configuration file to add plotting of performance tests. You need to prvide your own copy of implot (imgui_tests/ embeds one, but not imgui_test_engine/ itself).
-- You need to provide an implementation for `ImGuiTestCoroutineInterface` or you may `#define IMGUI_TEST_ENGINE_ENABLE_COROUTINE_STDTHREAD_IMPL 1` in your configuration file to use a default implementation using `std::thread`. We use `std::thread` as convenience because it is highly portable nowadays (more so than coroutine implementation). 
-- Other configuration options are runtime, by poking in the ImGuiTestEngineIO structure.
 
 ### Result export
 
