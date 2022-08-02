@@ -3,6 +3,7 @@
 ### Foreword
 
 This is a work-in-progress feature, it is expected that some API will change over time. See [Changelog](https://github.com/ocornut/imgui_test_engine/blob/main/docs/CHANGELOG.txt).
+It is expected that updates to imgui and imgui_test_engine are synchronized to similar dates (old versions of imgui_test_engine may not work with newer versions of Dear ImGui, and vice-versa).
 
 ### Examples
 
