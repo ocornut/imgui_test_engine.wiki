@@ -53,7 +53,9 @@ Some functions do take the liberty to use internal api to alter state, but the i
 
 We can imagine in the future that the `ImGuiTestContext` API can be formalized as a language agnostic API with a dedicated file format able to store and express tests.
 
-** Building and Compile-Time Configuration
+### Getting Started
+
+**Building and Compile-Time Configuration**
 
 - Link your app with all source files in `imgui_test_engine/` and `imgui_test_engine/third_party/`.
 - Add to your config file '#include "imgui_te_imconfig.h' or add equivalent configuration directives.
