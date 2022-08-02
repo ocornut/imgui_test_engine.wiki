@@ -55,7 +55,11 @@ We can imagine in the future that the `ImGuiTestContext` API can be formalized a
 
 ### Getting Started
 
-**Building and Compile-Time Configuration**
+**Try It!**
+
+Before anything, build and run the imgui_tests/ app to get a feel of things.
+
+**Building into your App**
 
 - Link your app with all source files in `imgui_test_engine/` and `imgui_test_engine/third_party/`.
 - Add to your config file '#include "imgui_te_imconfig.h' or add equivalent configuration directives.
