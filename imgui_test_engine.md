@@ -4,15 +4,6 @@
 
 This is a work-in-progress feature, it is expected that some API will change over time. See [Changelog](https://github.com/ocornut/imgui_test_engine/blob/main/docs/CHANGELOG.txt).
 
-### Features
-
-- Automate/script interaction with Dear ImGui apps.
-- Can run with rendering on, or headless.
-- Can run at simulated human speed or at maximum speed (mouse teleport, etc.).
-- Interface to manually browse and execute tests, view logs, etc.
-- Can export screenshots and gifs.
-- Performance tool helpers to record performance metrics and browse them.
-
 ### Examples
 
 - [app_minimal/](https://github.com/ocornut/imgui_test_engine/tree/main/app_minimal) is a simple application showcasing how to integrate the test engine in your project.
