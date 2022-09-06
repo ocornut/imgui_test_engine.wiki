@@ -2,15 +2,15 @@
 
 ## Versioning
 
-It is expected that updates to imgui and imgui_test_engine are synchronized to similar dates (old versions of imgui_test_engine may not work with newer versions of Dear ImGui, and vice-versa).
+It is expected that updates to imgui and imgui_test_engine are synchronized to similar dates. Even though we'll put some effort at supporting it, old versions of imgui_test_engine may not work with newer versions of Dear ImGui, and vice-versa.
 
 ## References
 
-**Dear ImGui Test suite App**
+**Dear ImGui Test Suite application**
 
 [imgui_tests/](https://github.com/ocornut/imgui_test_engine/tree/main/imgui_tests): before anything, build and run and play around with the interactive test suite application to get a feel of things.
 
-**Minimal App**
+**Minimal application**
 
 [app_minimal/](https://github.com/ocornut/imgui_test_engine/tree/main/app_minimal) is a simple application showcasing how to integrate the test engine in your project.
 
@@ -81,10 +81,10 @@ while (app_running)
 }
 ```
 
-Because the test engine has registered most hooks, its internal functions will be called by ImGui functions.
-E.g. `ImGui::NewFrame()` will automatically call internal `ImGuiTestEngine_PostNewFrame()`. 
+**Internally**
 
-For reference this is what it does:
+Because the test engine has registered most hooks, its internal functions will be called by ImGui functions.
+E.g. `ImGui::NewFrame()` will automatically call internal `ImGuiTestEngine_PostNewFrame()`, which the most important function at it will dispatch calls to both GuiFunc() and TestFunc(). For reference this is what it does:
 
 ```cpp
 // [Internal] Called automatically by NewFrame()
@@ -92,10 +92,10 @@ void ImGuiTestEngine_PostNewFrame()
 {
     // [...] Various internal stuff
 
-    // Call user GuiFunc() if active
+    // Call user GuiFunc() if used
     ImGuiTestEngine_RunGuiFunc(engine);
 
-    // Execute one piece of TestFunc() until it yields
+    // Execute one chunk of user TestFunc() until it yields
     engine->IO.CoroutineFuncs->RunFunc(...);
 
     // [...] Various internal stuff
@@ -105,6 +105,20 @@ void ImGuiTestEngine_PostNewFrame()
 ## Setting up coroutines interface
 
 The use of coroutine makes test functions easier to write code for: code can be written in sequence while calling "blocking" functions (e.g. a `ctx->MouseMove()` call with typically takes multiple Dear ImGui frames to complete.
+
+```
+ImGuiTest* t = IM_REGISTER_TEST(e, "demo_tests", "test1");
+t->TestFunc = [](ImGuiTestContext* ctx)
+{
+    ctx->SetRef("Dear ImGui Demo Window");
+    printf("foobar\n");          // User code runs until Yield() happen.
+    ctx->MouseMove("Widgets");   // Takes multiple frames (internally call Yield between each step)
+    ctx->Yield();                // Takes one frame
+};
+```
+
+**The coroutine will NEVER run in parallel with your main thread: they'll be always waiting each others using a mutex. The coroutine generally only runs a few lines of user code before returning execution to the main thread.**
+
 **Our system is designed to be easily portable: there is no parallelism involved, and regular threads can be used to implement our coroutine interface. There is no need or advantage using real a real low-level coroutine mechanism.**
 
 You need to provide an implementation for `ImGuiTestCoroutineInterface` or you may `#define IMGUI_TEST_ENGINE_ENABLE_COROUTINE_STDTHREAD_IMPL 1` in your configuration file to use a default implementation using `std::thread`. We use `std::thread` as convenience because it is highly portable nowadays. 
