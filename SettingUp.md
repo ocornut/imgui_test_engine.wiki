@@ -102,6 +102,32 @@ void ImGuiTestEngine_PostNewFrame()
 }
 ```
 
+
+## Other Interesting I/O
+
+**Running at "Maximum Speed"**
+
+When running automation in "fast" mode, the system will use techniques such as teleporting mouse cursor to desired locations, reducing the amount of time to achieve actions. This is in constraint with "normal" and "cinematic" modes which are designed for human watching a test running, or for video capture.
+
+You may further reduce the time it takes to run in "fast" mode by polling the `test_io.IsRequestingMaxAppSpeed` output. Based on this flag, you may: skip waiting for vsync, skip swapping, or skip rendering altogether. The Dear ImGui Test Suite uses this technique to disable vsync.
+
+**Mouse Cursor and Overlay**
+
+Some applications may choose to the hide system mouse cursor while displaying the simulated mouse cursor.
+
+Some applications may choose to display the system mouse cursor (even though it is unused) together with the simulated mouse cursor. 
+
+You may want to render the simulated mouse cursor in a way which is clearly different from the system cursor:
+```cpp
+if (ImGuiTestEngine_UseSimulatedInputs(engine) && !test_io.ConfigMouseDrawCursor && !test_io.IsCapturing)
+    ImGui::RenderMouseCursor(ImGui::GetMousePos(), 1.2f, ImGui::GetMouseCursor(), 
+        IM_COL32(255, 255, 120, 255), IM_COL32(0, 0, 0, 255), IM_COL32(0, 0, 0, 60)); // Custom yellow cursor
+```
+The reason we test for `!test_io.IsCapturing` here is that during screen/video capture you'll probably want to display a regular cursor rather than an obnoxious yellow cursor.
+
+We will later provide an opt-in full-featured overlay helper to display mouse and keyboard interactions on the screen.
+
+
 ## Setting up coroutines interface
 
 The use of coroutine makes test functions easier to write code for: code can be written in sequence while calling "blocking" functions (e.g. a `ctx->MouseMove()` call with typically takes multiple Dear ImGui frames to complete.
