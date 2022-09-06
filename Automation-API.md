@@ -105,9 +105,13 @@ t->TestFunc = [](ImGuiTestContext* ctx)
 };
 ```
 
+As a convenience, we also provide a structure called `ImGuiTestGenericVars` and always available in `ctx->GenericVars`. The structure hold variety of ready-to-use named fields.
+
 ### Named References
 
-...
+- todo: explain ctx->SetRef()
+- todo: explain ImGuiTestRef
+- todo: explain using paths features such as `"/"`, `"//"`, `"../"`, `"//$FOCUSED/"`
 
 ### ImGuiTestContext API
 
