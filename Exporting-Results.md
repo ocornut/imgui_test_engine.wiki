@@ -1,5 +1,3 @@
-### Exporting Results
-
 Test results may be exported as [junit XML](https://llg.cubic.org/docs/junit/) file.
 To export test results in this format, configure test engine as follows:
 
