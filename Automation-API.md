@@ -1,3 +1,13 @@
+# Index
+
+- [Registering Tests](#registering-tests)
+- [Check Macros](#check-macros)
+- [Using Shared Variables](#using-shared-variables)
+- [Named References](#named-references)
+- [ImGuiTestContext API](#imguitestcontext-api)
+
+----
+
 Once the Test Engine is setup, most interactions are done via the `ImGuiTextContext` interface.
 Refer to [imgui_te_context.h](https://github.com/ocornut/imgui_test_engine/blob/main/tests/imgui_te_context.h) for API and comments.
 
@@ -55,7 +65,17 @@ t->TestFunc = [](ImGuiTestContext* ctx) // Generally provide a Test function whi
 - Specialized checks for strings: `IM_CHECK_STR_EQ()`, `IM_CHECK_STR_NE()`.
 - Specialized checks for floating point values: `IM_CHECK_FLOAT_EQ_EPS()`, `IM_CHECK_FLOAT_NEAR()`.
 
-### Using Shared Variables shared between App/GuiFunc and TestFunc
+```cpp
+t = IM_REGISTER_TEST(e, "demo_tests", "always_fail");
+t->TestFunc = [](ImGuiTestContext* ctx)
+{
+    int value = 1;
+    IM_CHECK_EQ(value, 2);
+};
+```
+![image](https://user-images.githubusercontent.com/8225057/188620560-ca687395-96e2-4f7b-9060-57f61bff2d00.png)
+
+### Using Shared Variables
 
 Depending on the nature of your tests, you may want to share variables between your application or your GuiFunc and your TestFunc.
 
@@ -85,10 +105,10 @@ t->TestFunc = [](ImGuiTestContext* ctx)
 };
 ```
 
-### Using References
+### Named References
 
 ...
 
-### API
+### ImGuiTestContext API
 
 ...
