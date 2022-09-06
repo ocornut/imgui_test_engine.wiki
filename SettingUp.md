@@ -1,0 +1,136 @@
+# Setting Up Dear ImGui Tests/Automation Engine
+
+### Versioning
+
+It is expected that updates to imgui and imgui_test_engine are synchronized to similar dates (old versions of imgui_test_engine may not work with newer versions of Dear ImGui, and vice-versa).
+
+### References
+
+#### Dear ImGui Test suite App
+[imgui_tests/](https://github.com/ocornut/imgui_test_engine/tree/main/imgui_tests): before anything, build and run and play around with the interactive test suite application to get a feel of things.
+
+#### Minimal App
+[app_minimal/](https://github.com/ocornut/imgui_test_engine/tree/main/app_minimal) is a simple application showcasing how to integrate the test engine in your project.
+
+### Building
+
+- Add to your app/project all source files in `imgui_test_engine/` and `imgui_test_engine/third_party/`.
+- Add to your imconfig file '#include "imgui_te_imconfig.h' or add equivalent configuration directives.
+- If you have a custom `IM_ASSERT()` macros, have it call `IM_TEST_ENGINE_ASSERT()`. See `imgui_te_imconfig.h` for references.
+- Optionally: `#define IMGUI_TEST_ENGINE_ENABLE_IMPLOT 1` is in your configuration file to add plotting of performance tests. You need to provide your own copy of implot (imgui_tests/ embeds one for our own needs, but imgui_test_engine/ itself does not embed it.).
+- You need to provide an implementation for `ImGuiTestCoroutineInterface` or you may `#define IMGUI_TEST_ENGINE_ENABLE_COROUTINE_STDTHREAD_IMPL 1` in your configuration file to use a default implementation using `std::thread`. We use `std::thread` as convenience because it is highly portable nowadays (more so than coroutine implementation). See (Setting up coroutines (ImGuiTestCoroutineInterface))[] for details.
+- Other configuration options are runtime, by poking in the ImGuiTestEngineIO structure.
+
+### Integrating Library
+
+**Initialization**
+```cpp
+// Initialize Dear ImGui and related backends
+ImGui::CreateContext();
+[...]
+
+// Initialize Test Engine
+ImGuiTestEngine* engine = ImGuiTestEngine_CreateContext(ImGui::GetCurrentContext());
+ImGuiTestEngineIO& test_io = ImGuiTestEngine_GetIO(engine);
+test_io.ConfigVerboseLevel = ImGuiTestVerboseLevel_Info;
+test_io.ConfigVerboseLevelOnError = ImGuiTestVerboseLevel_Debug;
+[...]
+
+// Register your Tests
+RegisterMyTests(engine);
+
+// Start test engine
+ImGuiTestEngine_Start(engine);
+
+// Optional: use default crash handler. You may use your own crash handler and call ImGuiTestEngine_CrashHandler() from it.
+ImGuiTestEngine_InstallCrashHandler();
+```
+
+**Shutdown**
+
+```cpp
+// May block until TestFunc thread/coroutine joins
+ImGuiTestEngine_Stop(engine);
+
+// We shutdown the Dear ImGui context _before_ the test engine context, so .ini data may be saved.
+ImGui::DestroyContext();
+ImGuiTestEngine_ShutdownContext(engine);
+```
+
+**Main loop**
+```cpp
+while (app_running)
+{
+   [...]
+   // This will automatically call ImGuiTestEngine_PreNewFrame() to override user inputs when automation is active.
+   // This will automatically call ImGuiTestEngine_PostNewFrame() to new GuiFunc() and TestFunc() when active.
+   ImGui::NewFrame();
+   [...]
+
+   // Optionally: show test engine UI
+   ImGuiTestEngine_ShowTestEngineWindows();
+
+   // Rendering
+   my_rendering_backend_swap();
+
+   // Call after your rendering. This is mostly to support screen/video capturing features.
+   ImGuiTestEngine_PostSwap(engine);
+}
+```
+
+Because the test engine has registered most hooks, its internal functions will be called by ImGui functions.
+E.g. `ImGui::NewFrame()` will automatically call internal `ImGuiTestEngine_PostNewFrame()`. 
+
+For reference this is what it does:
+
+```cpp
+// [Internal] Called automatically by NewFrame()
+void ImGuiTestEngine_PostNewFrame()
+{
+    // [...] Various internal stuff
+
+    // Call user GuiFunc() if active
+    ImGuiTestEngine_RunGuiFunc(engine);
+
+    // Execute one piece of TestFunc() until it yields
+    engine->IO.CoroutineFuncs->RunFunc(...);
+
+    // [...] Various internal stuff
+}
+```
+
+**Setting up coroutines (ImGuiTestCoroutineInterface)**
+
+The use of coroutine makes test functions easier to write code for: code can be written in sequence while calling "blocking" functions (e.g. a `ctx->MouseMove()` call with typically takes multiple Dear ImGui frames to complete.
+**Our system is designed to be easily portable: there is no parallelism involved, and regular threads can be used to implement our coroutine interface. There is no need or advantage using real a real low-level coroutine mechanism.**
+
+You need to provide an implementation for `ImGuiTestCoroutineInterface` or you may `#define IMGUI_TEST_ENGINE_ENABLE_COROUTINE_STDTHREAD_IMPL 1` in your configuration file to use a default implementation using `std::thread`. We use `std::thread` as convenience because it is highly portable nowadays. 
+
+See [imgui_te_coroutine.h](https://github.com/ocornut/imgui_test_engine/tree/main/imgui_test_engine/imgui_te_coroutine.h) for interface and  [imgui_te_coroutine.cpp](https://github.com/ocornut/imgui_test_engine/tree/main/imgui_test_engine/imgui_te_coroutine.cpp) for our suggested implementation using std::thread.
+
+When running the coroutine what generally happens is:
+- Main thread release a mutex.
+- The coroutine thread wakes up, take the mutex, resume executing TestFunc().
+- After one or a few lines in the TestFunc(), an action generally requires a yield.
+- The coroutine thread release the mutex.
+- Main thread wakes up.
+
+**TL;DR; Main App Thread and TestFunc Coroutine Thread ARE NEVER RUNNING IN PARALLEL.**
+
+### Processing Result in a CI system
+
+- A typical application running test on the command-line may do, e.g.
+```
+if (!aborted)
+{
+    int count_tested = 0;
+    int count_success = 0;
+    ImGuiTestEngine_GetResult(engine, count_tested, count_success);
+    ImGuiTestEngine_PrintResultSummary(engine);
+    if (count_tested != count_success)
+       return (1); // Error
+}
+return (0); // OK
+```
+
+- You may export tests results in a standardized format. See [Exporting Results](ExportingResults).
