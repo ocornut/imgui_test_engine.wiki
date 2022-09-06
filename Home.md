@@ -1,5 +1,5 @@
 - [[Overview]]
-- [[Setting Up|SettingUp]]
-- [[Automation API|AutomationAPI]] (ImGuiTestContext interface)
-- [[Exporting Results|ExportingResults]] (as JUnit, etc.)
-- [[Screen/Video Captures|ScreenAndVideoCaptures]]
+- [[Setting Up|Setting-Up]]
+- [[Automation API|Automation-API]] (ImGuiTestContext interface)
+- [[Exporting Results|Exporting-Results]] (as JUnit, etc.)
+- [[Screen/Video Captures|Screen-And-Video-Captures]]
