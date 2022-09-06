@@ -117,6 +117,8 @@ void ImGuiTestEngine_PostNewFrame()
 }
 ```
 
+When automation is running, a few selected lightweight hooks are enabled in the core library. Some queries are intently designed in a way to not make the library meaningful slower when automation is running (e.g. some queries are done over multiple frames so the low-level levels can early out with a single compare and without need to do scanning or searches operations).
+
 ## Other I/O
 
 #### Useful APIs
