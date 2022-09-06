@@ -106,7 +106,7 @@ void ImGuiTestEngine_PostNewFrame()
 
 The use of coroutine makes test functions easier to write code for: code can be written in sequence while calling "blocking" functions (e.g. a `ctx->MouseMove()` call with typically takes multiple Dear ImGui frames to complete.
 
-```
+```cpp
 ImGuiTest* t = IM_REGISTER_TEST(e, "demo_tests", "test1");
 t->TestFunc = [](ImGuiTestContext* ctx)
 {
@@ -121,7 +121,33 @@ t->TestFunc = [](ImGuiTestContext* ctx)
 
 **Our system is designed to be easily portable: there is no parallelism involved, and regular threads can be used to implement our coroutine interface. There is no need or advantage using real a real low-level coroutine mechanism.**
 
-You need to provide an implementation for `ImGuiTestCoroutineInterface` or you may `#define IMGUI_TEST_ENGINE_ENABLE_COROUTINE_STDTHREAD_IMPL 1` in your configuration file to use a default implementation using `std::thread`. We use `std::thread` as convenience because it is highly portable nowadays. 
+You need to provide an implementation for `ImGuiTestCoroutineInterface`:
+
+```cpp
+// An arbitrary handle used internally to represent coroutines (NULL indicates no handle)
+typedef void* ImGuiTestCoroutineHandle;
+
+// A coroutine main function
+typedef void (ImGuiTestCoroutineMainFunc)(void* data);
+
+// Coroutine support interface
+struct ImGuiTestCoroutineInterface
+{
+    // Create a new coroutine
+    ImGuiTestCoroutineHandle (*CreateFunc)(ImGuiTestCoroutineMainFunc* func, const char* name, void* data);
+
+    // Destroy a coroutine (which must have completed first)
+    void                     (*DestroyFunc)(ImGuiTestCoroutineHandle handle);
+
+    // Run a coroutine until it yields or finishes, returning false if finished
+    bool                     (*RunFunc)(ImGuiTestCoroutineHandle handle);
+
+    // Yield from a coroutine back to the caller, preserving coroutine state
+    void                     (*YieldFunc)();
+};
+```
+
+You may `#define IMGUI_TEST_ENGINE_ENABLE_COROUTINE_STDTHREAD_IMPL 1` in your configuration file to use a default implementation using `std::thread`. We use `std::thread` as convenience because it is highly portable nowadays. 
 
 See [imgui_te_coroutine.h](https://github.com/ocornut/imgui_test_engine/tree/main/imgui_test_engine/imgui_te_coroutine.h) for interface and  [imgui_te_coroutine.cpp](https://github.com/ocornut/imgui_test_engine/tree/main/imgui_test_engine/imgui_te_coroutine.cpp) for our suggested implementation using std::thread. If you are new to setting up the Test Engine, we advise that you start by using `#define IMGUI_TEST_ENGINE_ENABLE_COROUTINE_STDTHREAD_IMPL 1` and then once it work you may replace it with your threading functions if you prefer.
 
