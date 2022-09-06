@@ -1,4 +1,4 @@
-# Dear ImGui Tests/Automation Engine
+# Overview of Dear ImGui Tests/Automation Engine
 
 ### Foreword
 
@@ -11,7 +11,7 @@ It is expected that updates to imgui and imgui_test_engine are synchronized to s
 - [app_minimal/](https://github.com/ocornut/imgui_test_engine/tree/main/app_minimal) is a simple application showcasing how to integrate the test engine in your project.
 - [imgui_tests/](https://github.com/ocornut/imgui_test_engine/tree/main/imgui_tests) is used to test the Dear ImGui library itself. It may be useful as a reference of how to write tests.
 
-### My first test
+### An example test
 
 ```cpp
 void RegisterTests(ImGuiTestEngine* e)
@@ -34,20 +34,24 @@ void RegisterTests(ImGuiTestEngine* e)
     {
         ctx->SetRef("Test Window");
         ctx->ItemClick("Click Me");
-        ctx->ItemOpen("Node");
+        ctx->ItemOpen("Node"); // Optional as ItemCheck("Node/Checkbox") will also do it automatically
         ctx->ItemCheck("Node/Checkbox");
         ctx->ItemUncheck("Node/Checkbox");
     };
 }
 ```
 
-### How it works: Overview
+See [app_minimal_tests.cpp](https://github.com/ocornut/imgui_test_engine/blob/main/app_minimal/app_minimal_tests.cpp) for more basic examples.
 
-**The Test Engine generally attempts to simulate end-user inputs.** 
-<BR>It does so by writing to the ImGuiIO structure in ImGui::NewFrame(). 
+### How it works
+
+**The Test Engine generally attempts to simulate end-user inputs.**
+
+It does so by writing to the ImGuiIO structure in ImGui::NewFrame(). 
 Some functions do take the liberty to use internal api to alter state, but the intent is to try to reduce those to a minimum.
 
 **Tests may be comprised of a "GuiFunc" and/or "TestFunc". Either are optional.** 
+
 - When writing tests for Dear ImGui itself, the tests will often use both "GuiFunc" and "TestFunc".
 - When writing tests for your own application, your tests will generally only use "TestFunc".
 - **GuiFunc** = run every frame to submit Dear ImGui contents. When testing your own application, you may not need a GuiFunc at all, as you will test the GUI already exposed by your application. The GuiFunc is mainly useful if you need to test adhoc pieces of GUI. The test suite for Dear ImGui uses GuiFuncs a lot but you may never need one yourself.
