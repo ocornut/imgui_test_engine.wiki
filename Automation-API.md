@@ -1,5 +1,3 @@
-# Automation API
-
 Once the Test Engine is setup, most interactions are done via the `ImGuiTextContext` interface.
 Refer to [imgui_te_context.h](https://github.com/ocornut/imgui_test_engine/blob/main/tests/imgui_te_context.h) for API and comments.
 
