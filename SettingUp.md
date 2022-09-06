@@ -1,4 +1,19 @@
-# Setting Up Dear ImGui Tests/Automation Engine
+# Index
+
+- [Versioning](#versioning)
+- [References](#references)
+- [Building](#building)
+- [Integrating Library](#integrating-library)
+  - [Initialization](#initialization)
+  - [Shutdown](#shutdown)
+  - [Main Loop](#main-loop)
+  - [What Happens Internally...](#what-happens-internally)
+- [Other I/O](#other-io)
+  - [Useful APIs](#useful-apis)
+  - [Running at Maximum Speed](#running-at-maximum-speed)
+  - [Mouse Cursor and Inputs Overlay](#mouse-cursor-and-inputs-overlay)
+- [Setting up custom Coroutines Interface](#setting-up-custom-coroutines-interface)
+- [Processing Results](#processing-results)
 
 ## Versioning
 
@@ -102,9 +117,9 @@ void ImGuiTestEngine_PostNewFrame()
 }
 ```
 
-## Other Interesting I/O
+## Other I/O
 
-#### Useful API
+#### Useful APIs
 
 ```cpp
 void    ImGuiTestEngine_QueueTest(ImGuiTestEngine* engine, ImGuiTest* test, ImGuiTestRunFlags run_flags = 0);
@@ -128,7 +143,7 @@ When running automation in "fast" mode, the system will use techniques such as t
 
 You may further reduce the time it takes to run in "fast" mode by polling the `test_io.IsRequestingMaxAppSpeed` output. Based on this flag, you may: skip waiting for vsync, skip swapping, or skip rendering altogether. The Dear ImGui Test Suite uses this technique to disable vsync.
 
-#### Mouse Cursor and Overlay
+#### Mouse Cursor and Inputs Overlay
 
 Some applications may choose to the hide system mouse cursor while displaying the simulated mouse cursor.
 
@@ -145,7 +160,7 @@ The reason we test for `!test_io.IsCapturing` here is that during screen/video c
 We will later provide an opt-in full-featured overlay helper to display mouse and keyboard interactions on the screen.
 
 
-## Setting up coroutines interface
+## Setting up custom Coroutines Interface
 
 The use of coroutine makes test functions easier to write code for: code can be written in sequence while calling "blocking" functions (e.g. a `ctx->MouseMove()` call with typically takes multiple Dear ImGui frames to complete.
 
@@ -203,7 +218,7 @@ When running the coroutine what generally happens is:
 
 **TL;DR; Main App Thread and TestFunc Coroutine Thread ARE NEVER RUNNING IN PARALLEL.**
 
-## Processing Result in a CI system
+## Processing Results
 
 - A typical application running test on the command-line may do, e.g.
 ```cpp
