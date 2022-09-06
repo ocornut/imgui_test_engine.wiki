@@ -125,7 +125,9 @@ while (app_running)
 ```
 
 Because the test engine has registered most hooks, its internal functions will be called by ImGui functions.
-E.g. `ImGui::NewFrame()` will automatically call `ImGuiTestEngine_PostNewFrame()`. For reference this is what it does:
+E.g. `ImGui::NewFrame()` will automatically call internal `ImGuiTestEngine_PostNewFrame()`. 
+
+For reference this is what it does:
 
 ```cpp
 // [Internal] Called automatically by NewFrame()
@@ -152,3 +154,20 @@ When running the coroutine what generally happens is:
 TL;DR; Main Thread and Coroutine thread ARE NEVER RUNNING IN PARALLEL.
 **The use of coroutine is simply a trick to make TestFunc() easier to write code for.**
 
+### Processing Result in a CI system
+
+- A typical application running test on the command-line may do, e.g.
+```
+if (!aborted)
+{
+    int count_tested = 0;
+    int count_success = 0;
+    ImGuiTestEngine_GetResult(engine, count_tested, count_success);
+    ImGuiTestEngine_PrintResultSummary(engine);
+    if (count_tested != count_success)
+       return (1); // Error
+}
+return (0); // OK
+```
+
+- You may export tests results in a standardized format. See [Exporting Results](ExportingResults).
