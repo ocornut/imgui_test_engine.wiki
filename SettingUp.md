@@ -6,11 +6,11 @@ It is expected that updates to imgui and imgui_test_engine are synchronized to s
 
 ## References
 
-**Dear ImGui Test Suite application**
+#### Dear ImGui Test Suite application
 
 [imgui_tests/](https://github.com/ocornut/imgui_test_engine/tree/main/imgui_tests): before anything, build and run and play around with the interactive test suite application to get a feel of things.
 
-**Minimal application**
+#### Minimal application
 
 [app_minimal/](https://github.com/ocornut/imgui_test_engine/tree/main/app_minimal) is a simple application showcasing how to integrate the test engine in your project.
 
@@ -26,7 +26,7 @@ It is expected that updates to imgui and imgui_test_engine are synchronized to s
 
 ## Integrating Library
 
-**Initialization**
+#### Initialization
 ```cpp
 // Initialize Dear ImGui and related backends
 ImGui::CreateContext();
@@ -49,7 +49,7 @@ ImGuiTestEngine_Start(engine);
 ImGuiTestEngine_InstallCrashHandler();
 ```
 
-**Shutdown**
+#### Shutdown
 
 ```cpp
 // May block until TestFunc thread/coroutine joins
@@ -60,7 +60,7 @@ ImGui::DestroyContext();
 ImGuiTestEngine_ShutdownContext(engine);
 ```
 
-**Main loop**
+#### Main loop
 ```cpp
 while (app_running)
 {
@@ -81,7 +81,7 @@ while (app_running)
 }
 ```
 
-**Internally**
+#### What Happens Internally...
 
 Because the test engine has registered most hooks, its internal functions will be called by ImGui functions.
 E.g. `ImGui::NewFrame()` will automatically call internal `ImGuiTestEngine_PostNewFrame()`, which the most important function at it will dispatch calls to both GuiFunc() and TestFunc(). For reference this is what it does:
@@ -102,16 +102,33 @@ void ImGuiTestEngine_PostNewFrame()
 }
 ```
 
-
 ## Other Interesting I/O
 
-**Running at "Maximum Speed"**
+#### Useful API
+
+```cpp
+void    ImGuiTestEngine_QueueTest(ImGuiTestEngine* engine, ImGuiTest* test, ImGuiTestRunFlags run_flags = 0);
+void    ImGuiTestEngine_QueueTests(ImGuiTestEngine* engine, ImGuiTestGroup group, const char* filter = NULL, ImGuiTestRunFlags run_flags = 0);
+bool    ImGuiTestEngine_TryAbortEngine(ImGuiTestEngine* engine);
+void    ImGuiTestEngine_AbortCurrentTest(ImGuiTestEngine* engine);
+
+// Status Queries
+bool    ImGuiTestEngine_IsTestQueueEmpty(ImGuiTestEngine* engine);
+bool    ImGuiTestEngine_IsUsingSimulatedInputs(ImGuiTestEngine* engine);
+void    ImGuiTestEngine_GetResult(ImGuiTestEngine* engine, int& count_tested, int& success_count);
+
+// Crash Handling
+void    ImGuiTestEngine_InstallDefaultCrashHandler();  // Install default crash handler
+void    ImGuiTestEngine_CrashHandler();                // Default crash handler, should be called from a custom crash handler if such exists
+```
+
+#### Running at "Maximum Speed"
 
 When running automation in "fast" mode, the system will use techniques such as teleporting mouse cursor to desired locations, reducing the amount of time to achieve actions. This is in constraint with "normal" and "cinematic" modes which are designed for human watching a test running, or for video capture.
 
 You may further reduce the time it takes to run in "fast" mode by polling the `test_io.IsRequestingMaxAppSpeed` output. Based on this flag, you may: skip waiting for vsync, skip swapping, or skip rendering altogether. The Dear ImGui Test Suite uses this technique to disable vsync.
 
-**Mouse Cursor and Overlay**
+#### Mouse Cursor and Overlay
 
 Some applications may choose to the hide system mouse cursor while displaying the simulated mouse cursor.
 
@@ -119,7 +136,7 @@ Some applications may choose to display the system mouse cursor (even though it 
 
 You may want to render the simulated mouse cursor in a way which is clearly different from the system cursor:
 ```cpp
-if (ImGuiTestEngine_UseSimulatedInputs(engine) && !test_io.ConfigMouseDrawCursor && !test_io.IsCapturing)
+if (ImGuiTestEngine_IsUsingSimulatedInputs(engine) && !test_io.ConfigMouseDrawCursor && !test_io.IsCapturing)
     ImGui::RenderMouseCursor(ImGui::GetMousePos(), 1.2f, ImGui::GetMouseCursor(), 
         IM_COL32(255, 255, 120, 255), IM_COL32(0, 0, 0, 255), IM_COL32(0, 0, 0, 60)); // Custom yellow cursor
 ```
