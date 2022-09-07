@@ -23,7 +23,7 @@ It is expected that updates to imgui and imgui_test_engine are synchronized to s
 
 #### Dear ImGui Test Suite application
 
-[imgui_tests/](https://github.com/ocornut/imgui_test_engine/tree/main/imgui_tests): before anything, build and run and play around with the interactive test suite application to get a feel of things.
+[imgui_test_suite/](https://github.com/ocornut/imgui_test_engine/tree/main/imgui_test_suite): before anything, build and run and play around with the interactive test suite application to get a feel of things.
 
 #### Minimal application
 
@@ -34,7 +34,7 @@ It is expected that updates to imgui and imgui_test_engine are synchronized to s
 - Add to your app/project all source files in `imgui_test_engine/` and `imgui_test_engine/third_party/`.
 - Add to your imconfig file '#include "imgui_te_imconfig.h' or add equivalent configuration directives.
 - If you have a custom `IM_ASSERT()` macros, have it call `IM_TEST_ENGINE_ASSERT()`. See `imgui_te_imconfig.h` for references.
-- Optionally: `#define IMGUI_TEST_ENGINE_ENABLE_IMPLOT 1` is in your configuration file to add plotting of performance tests. You need to provide your own copy of implot (imgui_tests/ embeds one for our own needs, but imgui_test_engine/ itself does not embed it.).
+- Optionally: `#define IMGUI_TEST_ENGINE_ENABLE_IMPLOT 1` is in your configuration file to add plotting of performance tests. You need to provide your own copy of implot (imgui_test_suite/ embeds one for our own needs, but imgui_test_engine/ itself does not embed it.).
 - You need to provide an implementation for `ImGuiTestCoroutineInterface` or you may `#define IMGUI_TEST_ENGINE_ENABLE_COROUTINE_STDTHREAD_IMPL 1` in your configuration file to use a default implementation using `std::thread`. We use `std::thread` as convenience because it is highly portable nowadays (more so than coroutine implementation). See [Setting up coroutines interface](#setting-up-coroutines-interface) for details.
 - Other configuration options are runtime, by poking in the ImGuiTestEngineIO structure.
 - If you have building issues, you may [Open an Issue](https://github.com/ocornut/imgui_test_engine/issues).
