@@ -9,7 +9,7 @@ test_io.ExportResultsFormat = ImGuiTestEngineExportFormat_JUnitXml;
 
 Results will be saved in specified output file and can be consumed by third party tools.
 
-As a reference, the [imgui_tests](https://github.com/ocornut/imgui_test_engine/blob/main/imgui_tests/main.cpp) application (for testing Dear ImGui itself) uses `-export-file` and `-export-format` parameters to specify those on the command-line. You may want to adopt a similar approach in your application.
+As a reference, the [imgui_test_suite](https://github.com/ocornut/imgui_test_engine/blob/main/imgui_test_suite/imgui_test_suite.cpp) application (for testing Dear ImGui itself) uses `-export-file` and `-export-format` parameters to specify those on the command-line. You may want to adopt a similar approach in your application.
 
 You may also call `ImGuiTestEngine_ExportEx()` in your code. Note however that registration in `ImGuiTestEngineIO` ensure that export is done if the application crashes.
 
