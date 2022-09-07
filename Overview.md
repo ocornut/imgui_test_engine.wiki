@@ -9,7 +9,7 @@ It is expected that updates to imgui and imgui_test_engine are synchronized to s
 ### Examples
 
 - [app_minimal/](https://github.com/ocornut/imgui_test_engine/tree/main/app_minimal) is a simple application showcasing how to integrate the test engine in your project.
-- [imgui_tests/](https://github.com/ocornut/imgui_test_engine/tree/main/imgui_tests) is used to test the Dear ImGui library itself. It may be useful as a reference of how to write tests.
+- [imgui_test_suite/](https://github.com/ocornut/imgui_test_engine/tree/main/imgui_test_suite) is used to test the Dear ImGui library itself. It may be useful as a reference of how to write tests.
 
 ### An example test
 
