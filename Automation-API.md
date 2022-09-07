@@ -11,7 +11,7 @@
 Once the Test Engine is setup, most interactions are done via the `ImGuiTextContext` interface.
 Refer to [imgui_te_context.h](https://github.com/ocornut/imgui_test_engine/blob/main/tests/imgui_te_context.h) for API and comments.
 
-You may refer to [app_minimal_tests.cpp](https://github.com/ocornut/imgui_test_engine/blob/main/app_minimal/app_minimal_tests.cpp) as a reference for basic tests. You may refer to our test suite [imgui_tests/](https://github.com/ocornut/imgui_test_engine/tree/main/imgui_tests) for a larger amount of reference code. Please note that our test suite is written primarily with the intent of testing Dear ImGui, not with the intent of providing examples for using the API.
+You may refer to [app_minimal_tests.cpp](https://github.com/ocornut/imgui_test_engine/blob/main/app_minimal/app_minimal_tests.cpp) as a reference for basic tests. You may refer to our test suite [imgui_test_suite/](https://github.com/ocornut/imgui_test_engine/tree/main/imgui_test_suite) for a larger amount of reference code. Please note that our test suite is written primarily with the intent of testing Dear ImGui, not with the intent of providing examples for using the API.
 
 ### Registering Tests
 
