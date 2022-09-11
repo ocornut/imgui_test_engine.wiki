@@ -32,7 +32,7 @@ It is expected that updates to imgui and imgui_test_engine are synchronized to s
 ## Building
 
 - Add to your app/project all source files in `imgui_test_engine/` and `imgui_test_engine/third_party/`.
-- Add to your imconfig file '#include "imgui_te_imconfig.h' or add equivalent configuration directives.
+- Add to your imconfig file `#include "imgui_te_imconfig.h` or add equivalent configuration directives.
 - If you have a custom `IM_ASSERT()` macros, have it call `IM_TEST_ENGINE_ASSERT()`. See `imgui_te_imconfig.h` for references.
 - Optionally: `#define IMGUI_TEST_ENGINE_ENABLE_IMPLOT 1` is in your configuration file to add plotting of performance tests. You need to provide your own copy of implot (imgui_test_suite/ embeds one for our own needs, but imgui_test_engine/ itself does not embed it.).
 - You need to provide an implementation for `ImGuiTestCoroutineInterface` or you may `#define IMGUI_TEST_ENGINE_ENABLE_COROUTINE_STDTHREAD_IMPL 1` in your configuration file to use a default implementation using `std::thread`. We use `std::thread` as convenience because it is highly portable nowadays (more so than coroutine implementation). See [Setting up coroutines interface](#setting-up-coroutines-interface) for details.
@@ -141,7 +141,7 @@ void    ImGuiTestEngine_CrashHandler();                // Default crash handler,
 
 #### Running at "Maximum Speed"
 
-When running automation in "fast" mode, the system will use techniques such as teleporting mouse cursor to desired locations, reducing the amount of time to achieve actions. This is in constraint with "normal" and "cinematic" modes which are designed for human watching a test running, or for video capture.
+When running automation in "fast" mode, the system will use techniques such as teleporting mouse cursor to desired locations, reducing the amount of time to achieve actions. This is in contrast with "normal" and "cinematic" modes which are designed for human watching a test running, or for video capture.
 
 You may further reduce the time it takes to run in "fast" mode by polling the `test_io.IsRequestingMaxAppSpeed` output. Based on this flag, you may: skip waiting for vsync, skip swapping, or skip rendering altogether. The Dear ImGui Test Suite uses this technique to disable vsync.
 
@@ -164,7 +164,7 @@ We will later provide an opt-in full-featured overlay helper to display mouse an
 
 ## Setting up custom Coroutines Interface
 
-The use of coroutine makes test functions easier to write code for: code can be written in sequence while calling "blocking" functions (e.g. a `ctx->MouseMove()` call with typically takes multiple Dear ImGui frames to complete.
+The use of coroutine makes test functions easier to write code for: code can be written in sequence while calling "blocking" functions (e.g. a `ctx->MouseMove()` call with typically takes multiple Dear ImGui frames to complete).
 
 ```cpp
 ImGuiTest* t = IM_REGISTER_TEST(e, "demo_tests", "test1");
@@ -218,11 +218,13 @@ When running the coroutine what generally happens is:
 - The coroutine thread release the mutex.
 - Main thread wakes up.
 
-**TL;DR; Main App Thread and TestFunc Coroutine Thread ARE NEVER RUNNING IN PARALLEL.**
+**TL;DR; Main App Thread and TestFunc Coroutine Thread ARE NEVER RUNNING IN PARALLEL.** You don't need to worry about concurrency issues between them.
 
 ## Processing Results
 
-- A typical application running test on the command-line may do, e.g.
+- If you run tests in a GUI application, you may use the Test Engine UI (`ImGuiTestEngine_ShowTestEngineWindows()` function) to browse and run tests, inspect their log and setup variety of options.
+
+- If you run tests in a command-line application (no visual screen), a typical application running tests may use our helpers:
 ```cpp
 if (!aborted)
 {
