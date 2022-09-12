@@ -1,3 +1,7 @@
+(Note: For users running tests interactively in GUI mode, the Test Engine UI (`ImGuiTestEngine_ShowTestEngineWindows()` function) allows you to browse, filter, run tests, inspect their log and tweaks options.)
+
+Test results may be printed to TTY using the `ImGuiTestEngine_PrintResultSummary()` function.
+
 Test results may be exported as [junit XML](https://llg.cubic.org/docs/junit/) file.
 To export test results in this format, configure test engine as follows:
 
