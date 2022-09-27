@@ -31,7 +31,7 @@ It is expected that updates to imgui and imgui_test_engine are synchronized to s
 
 ## Building
 
-- Add to your app/project all source files in `imgui_test_engine/` and `imgui_test_engine/third_party/`.
+- Add to your app/project all source files in `imgui_test_engine/`.
 - Add to your imconfig file `#include "imgui_te_imconfig.h` or add equivalent configuration directives.
 - If you have a custom `IM_ASSERT()` macros, have it call `IM_TEST_ENGINE_ASSERT()`. See `imgui_te_imconfig.h` for references.
 - Optionally: `#define IMGUI_TEST_ENGINE_ENABLE_IMPLOT 1` is in your configuration file to add plotting of performance tests. You need to provide your own copy of implot (imgui_test_suite/ embeds one for our own needs, but imgui_test_engine/ itself does not embed it.).
