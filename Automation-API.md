@@ -13,6 +13,8 @@ Refer to [imgui_te_context.h](https://github.com/ocornut/imgui_test_engine/blob/
 
 You may refer to [app_minimal_tests.cpp](https://github.com/ocornut/imgui_test_engine/blob/main/app_minimal/app_minimal_tests.cpp) as a reference for basic tests. You may refer to our test suite [imgui_test_suite/](https://github.com/ocornut/imgui_test_engine/tree/main/imgui_test_suite) for a larger amount of reference code. Please note that our test suite is written primarily with the intent of testing Dear ImGui, not with the intent of providing examples for using the API.
 
+----
+
 ### Registering Tests
 
 Tests are registered via the `IM_REGISTER_TEST()` macro.
@@ -51,6 +53,8 @@ t->TestFunc = [](ImGuiTestContext* ctx) // Generally provide a Test function whi
 ```
 ![demo_test_1](https://user-images.githubusercontent.com/8225057/188597247-82a613d7-5f99-49a4-bac9-8e5879c31583.gif)
 
+----
+
 ### Check Macros
 
 - A failed check will:
@@ -74,6 +78,8 @@ t->TestFunc = [](ImGuiTestContext* ctx)
 };
 ```
 ![image](https://user-images.githubusercontent.com/8225057/188620560-ca687395-96e2-4f7b-9060-57f61bff2d00.png)
+
+----
 
 ### Using Shared Variables
 
@@ -107,12 +113,26 @@ t->TestFunc = [](ImGuiTestContext* ctx)
 
 As a convenience, we also provide a structure called `ImGuiTestGenericVars` and always available in `ctx->GenericVars`. The structure hold variety of ready-to-use named fields.
 
+----
+
 ### Named References
 
-- todo: explain ctx->SetRef()
-- todo: explain ImGuiTestRef
-- todo: explain using paths features such as `"/"`, `"//"`, `"../"`, `"//$FOCUSED/"`
+See [[Named References]] page where all nice uses of `ImGuiTestRef` are explained:
+```cpp
+ctx->SetRef("Window");                      // Set Base Reference
+ctx->ItemClick("Button");                   // Relative path
+ctx->ItemClick("Node/Item");                // Relative path (composite)
+ctx->ItemClick("//Window/Button");          // Absolute path
+ctx->ItemClick("//$FOCUSED/Button");        // Relative to focused window
+ctx->ItemClick("//Window/List/$$0/Button"); // Encode literal integer in string, for PushID(int)
+ctx->ItemClick("//Window/**/Button");       // Wildcard search by full label
+ctx->WindowInfo("//Window/Child/SubChild"); // Find child window by short name
+```
+
+----
 
 ### ImGuiTestContext API
 
 ...
+
+----
