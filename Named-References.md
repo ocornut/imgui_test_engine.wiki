@@ -45,17 +45,17 @@ if (ImGui::TreeNode("Node"))
 }
 ImGui::End();
 ```
-In Test code, there are different ways to access the button and the checkbox with named paths:
+In Test code, there are different ways to **access those items with named paths**:
 ```cpp
 ctx->ItemClick("//Window/Button");        // Absolute path to the button
 ctx->ItemCheck("//Window/Node/Checkbox"); // Absolute path to the checkbox
 ```
-Single forward slashes `/` are used as a natural delimitation for items in a path. __Fun Fact:__ Because the underlying identifiers used by Dear ImGui are hashes of concatenated data, the single forward slashes are technically unnecessary (but absolutely recommended for readability): 
+Single forward slashes `/` are used as a natural delimiters for sections of a path. __Fun Fact:__ Because the underlying identifiers used by Dear ImGui are hashes of concatenated data, the single forward slashes are technically unnecessary (but absolutely recommended for readability): 
 ```cpp
 ctx->ItemCheck("//WindowNodeCheckbox");   // Also works! (but not recommended: it is bizarre and harder to read!)
 ```
 
-In case you need to refer to an item containing a slash in its name, you'll need to escape it using a backslash `\`. In the majority of programming languages, backslashes in literal strings themselves needs to be escaped, therefore needing two:
+In case you need to refer to an item containing a slash in its name, you'll need to **escape it using a backslash `\`**. In the majority of programming languages, backslashes in literal strings themselves needs to be escaped, therefore needing two:
 ```cpp
 ctx->ItemClick("A\\/B");                  // Click item called "A/B"
 ```
@@ -75,7 +75,8 @@ ctx->ItemClick("//Window/Button");        // Absolute path to the button
 As `SetRef()` is often set to a window, it is common that window-related calls use an empty `ImGuiTestRef` argument:
 ```cpp
 ctx->SetRef("SomeWindow");
-ctx->WindowResize("", ImVec2(100,100));   // Resize "SomeWindow"
+ctx->WindowResize("", ImVec2(100,100));               // Resize "SomeWindow"
+ctx->WindowResize("//SomeWindow", ImVec2(100,100));   // Also resize "SomeWindow"
 ```
 
 But the value passed to `SetRef()` doesn't necessarily have to be a window:
@@ -134,7 +135,7 @@ ctx->ItemClick("//Window 1/Button 1"); // OK (absolute path, unnecessary here bu
 ctx->ItemClick("//Window 2/Button 2"); // OK (absolute path)
 ```
 
-As a special measure, all values passed to `SetRef()` are always considered absolute reference, never relative.
+As a special measure, all **values passed to `SetRef()` are always considered an absolute reference**, never a relative one.
 <BR>So those two statements are always equivalent, regardless of previous `SetRef()` calls:
 ```cpp
 ctx->SetRef("Window");
@@ -148,6 +149,7 @@ ctx->SetRef("//Window");
 This is very rarely used. But when using composite path, a leading single-slash `/` may be used to get to root of the window contained in the composite path:
 ```cpp
 ctx->SetRef("Window/Node");
+ctx->ItemClick("Button");                 // INCORRECT: Attempt to click "//Window/Node/Button" which doesn't exist.
 ctx->ItemClick("/Button");                // Click "//Window/Button" 
 ctx->ItemCheck("Checkbox");               // Click "//Window/Node/Checkbox"
 ctx->ItemCheck("/Node/Checkbox");         // Same as above.
@@ -172,7 +174,7 @@ ctx->ItemClick("OK");                     // Click OK in the popup
 ctx->WindowClose("//$FOCUSED");           // Close the focused window
 ```
 
-Important: using `//$FOCUSED` inside a `SetRef()` calls evaluate and locks the currently focused value at the time of the `SetRef()` call:
+Important: A `SetRef()` call **evaluates and locks the current `//$FOCUSED` value** at the time of the call:
 ```cpp
 ctx->WindowFocus("Window 1");             // Focus window
 ctx->SetRef("//$FOCUSED");                // Set Base Reference to "Window 1" ("//$FOCUSED" is evaluated this point)
@@ -289,7 +291,7 @@ Consider this GUI code:
 ImGui::Button("ボタン###button1");     // Label is "ボタン", ID is "###button"
 ```
 On Dear ImGui side, the `###` operator is used to distinguish a visible label from its identifier.
-To refer to those identifiers you need to include the `###` prefix in your named path:
+<BR>To refer to those identifiers you need to include the `###` prefix in your named path:
 
 ```cpp
 ctx->ItemClick("button1");            // INCORRECT
