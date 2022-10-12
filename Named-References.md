@@ -9,6 +9,7 @@
 - [Using `**/` to search by label](#using--to-search-by-label)
 - [Using `$$123` to easily encode integers in a string](#using-123-to-easily-encode-integers-in-a-string)
 - [Using `WindowInfo()` to easily access child windows](#using-windowinfo-to-easily-access-child-windows)
+- [Accessing animated/localized `###` identifiers]()
 
 ### What is ImGuiTestRef?
 
@@ -16,14 +17,14 @@ Most functions in the `ImGuiTestContext` API are taking a `ImGuiTestRef` argumen
 ```cpp
 void ItemClick(ImGuiTestRef ref, ImGuiMouseButton button = 0);
 ```
-A `ImGuiTestRef` is typically constructed implicitly from another type and:
-- can hold the path to an item/window (when constructed from a `const char*`)
-- can hold the ID of an item/window (when constructed from a `ImGuiID`)
-
 Typical usage:
 ```cpp
 ctx->ItemClick("Button");
 ```
+A `ImGuiTestRef` is typically constructed implicitly from another type and:
+- can hold the named path to an item/window (when constructed from a `const char*`)
+- can hold the ID of an item/window (when constructed from a `ImGuiID`)
+
 **Using named paths is greatly convenient and open many possibilities.** 
 <BR>The structure itself is pretty lightweight and straightforward ([see its definition](https://github.com/ocornut/imgui_test_engine/blob/main/imgui_test_engine/imgui_te_context.h#L71)). Its short lifetime as function argument means it only holds a pointer to a string.
 
@@ -45,9 +46,7 @@ Different ways to access the button and checkbox with named paths:
 ctx->ItemClick("//Window/Button");        // Absolute path to the button
 ctx->ItemCheck("//Window/Node/Checkbox"); // Absolute path to the checkbox
 ```
-Single forward slashes `/` are used as a natural delimitation for items in a path. 
-
-_Fun Fact!_ Because the underlying identifiers used by Dear ImGui are hashes of concatenated data, the single forward slashes are technically unnecessary (but absolutely recommended for readability): 
+Single forward slashes `/` are used as a natural delimitation for items in a path. __Fun Fact:__ Because the underlying identifiers used by Dear ImGui are hashes of concatenated data, the single forward slashes are technically unnecessary (but absolutely recommended for readability): 
 ```cpp
 ctx->ItemCheck("//WindowNodeCheckbox");   // Also works! (but not recommended: it is bizarre and harder to read!)
 ```
@@ -61,7 +60,7 @@ ctx->ItemClick("A\\/B");                  // Click item called "A/B"
 
 In order to simplify testing code, it is common to use `SetRef()` to set **Base Reference**:
 ```cpp
-ctx->SetRef("//Window");
+ctx->SetRef("//Window");                  // Relative paths after this will be based over "//Window".
 ctx->ItemClick("Button");                 // Relative path to the button (from base provided to SetRef() call)
 ctx->ItemCheck("Node/Checkbox");          // Relative path to the checkbox (from base provided to SetRef() call)
 ctx->ItemClick("//Window/Button");        // Absolute path to the button
@@ -76,10 +75,10 @@ ctx->ItemCheck("Checkbox");
 And this bizarre/unnatural example illustrate a property of the hashing:
 ```cpp
 ctx->SetRef("Window/Node/Chec");
-ctx->ItemCheck("kbox");      // Click "Window/Node/Checkbox" (bizarre and strongly discouraged!)
+ctx->ItemCheck("kbox");                   // Click "Window/Node/Checkbox" (bizarre and strongly discouraged!)
 ```
 
-### Using `//` to ignore a Base Reference
+### Using the `//` prefix to ignore a Base Reference
 
 By using a leading `//` in a named paths, the value set in `SetRef()` is ignored.
 
@@ -115,11 +114,13 @@ ctx->ItemClick("//Window 2/Button 2"); // OK (absolute path)
 ```
 
 As a special measure, all values passed to `SetRef()` are always considered absolute reference, never relative.
-<BR>So those two statements are always equivalent:
+<BR>So those two statements are always equivalent, regardless of previous `SetRef()` calls:
 ```cpp
 ctx->SetRef("Window");
 ctx->SetRef("//Window");
 ```
+
+----
 
 ### Using `/` to get to the window of a Base Reference
 
@@ -134,9 +135,11 @@ ctx->ItemCheck("//Window/Node/Checkbox"); // Same as above.
 
 (As a future extension, we may add support for trailing `../` sequences to move up one level in the Base Reference)
 
+----
+
 ### Using the `//$FOCUSED` prefix
 
-Using a leading`//$FOCUSED` syntax is a shortcut to access the identifier of the currently focused window.
+By using a leading `//$FOCUSED` in a named path, it will be replaced by the name of the currently focused window.the currently focused window.
 
 ```cpp
 ctx->ItemClick("Open Popup");             // Click on a button to open a popup
@@ -167,7 +170,13 @@ IM_CHECK(g.Hoveredwindow != NULL);
 ctx->SetRef(g.HoveredWindow->ID);
 ```
 
+----
+
 ### Using `**/` to search by label
+
+(FIXME: to write)
+
+----
 
 ### Using `$$123` to easily encode integers in a string.
 
@@ -205,5 +214,19 @@ ctx->ItemClick("//Window/$$(ptr)0x1234FFFF/Button"); // Click the button
 
 **Note that you can also use `**/` label based searches to find uniquely label items whenever you don't know their full paths. This is often more convenient.**
 
+----
+
 ### Using `WindowInfo()` to easily access child windows
 
+(FIXME: to write)
+
+----
+
+### Accessing animated/localized `###` identifiers.
+
+Consider this GUI code:
+```cpp
+ImGui::Button("ボタン###button");
+```
+
+----
