@@ -1,6 +1,6 @@
 - [[Overview]]
 - [[Setting Up|Setting-Up]]
-- [[Named References]] (all nice uses of ImGuiTestRef)
 - [[Automation API|Automation-API]] (ImGuiTestContext interface)
+- [[Named References]] (all nice uses of ImGuiTestRef)
 - [[Exporting Results|Exporting-Results]] (as JUnit, etc.)
 - [[Screen & Video Captures|Screen-and-Video-Captures]]
