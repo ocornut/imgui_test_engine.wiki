@@ -6,7 +6,7 @@
 - [Using the `//` prefix to ignore a Base Reference](#using-the--prefix-to-ignore-a-base-reference)
 - [Using the `/` prefix to get to the window of a Base Reference](#using-the--prefix-to-get-to-the-window-of-a-base-reference)
 - [Using the `//$FOCUSED` prefix](#using-the-focused-prefix)
-- [Using `**/` to search by label](#using--to-search-by-label)
+- [Using `**/` wildcards to search by full label](#using--wildcards-to-search-by-full-label)
 - [Using `$$123` to easily encode integers in a string](#using-123-to-easily-encode-integers-in-a-string)
 - [Using `WindowInfo()` to easily access child windows](#using-windowinfo-to-easily-access-child-windows)
 - [Accessing animated/localized `###` identifiers](#accessing-animatedlocalized--identifiers)
@@ -45,7 +45,7 @@ if (ImGui::TreeNode("Node"))
 }
 ImGui::End();
 ```
-Different ways to access the button and checkbox with named paths:
+In Test code, there are different ways to access the button and the checkbox with named paths:
 ```cpp
 ctx->ItemClick("//Window/Button");        // Absolute path to the button
 ctx->ItemCheck("//Window/Node/Checkbox"); // Absolute path to the checkbox
@@ -55,7 +55,7 @@ Single forward slashes `/` are used as a natural delimitation for items in a pat
 ctx->ItemCheck("//WindowNodeCheckbox");   // Also works! (but not recommended: it is bizarre and harder to read!)
 ```
 
-In case you need to refer to item containing a slash in their name, you'll need to escape it using a backslash `\`. Note that in the majority of programming languages, backslashes in literal strings themselves needs to be escaped, therefore needing two:
+In case you need to refer to an item containing a slash in its name, you'll need to escape it using a backslash `\`. In the majority of programming languages, backslashes in literal strings themselves needs to be escaped, therefore needing two:
 ```cpp
 ctx->ItemClick("A\\/B");                  // Click item called "A/B"
 ```
@@ -83,6 +83,13 @@ And this bizarre/unnatural example illustrate a property of the hashing:
 ctx->SetRef("Window/Node/Chec");
 ctx->ItemCheck("kbox");                   // Click "Window/Node/Checkbox" (bizarre and strongly discouraged!)
 ```
+
+As a convenience, a signature variant of `SetRef()` can take `ImGuiWindow*`:
+```cpp
+ImGuiWindow* some_window = ...;
+ctx->SetRef(some_window);                 // Same as using ctx->SetRef(some_window ? some_window->ID : 0);
+```
+It is also provided because `ctx->SetRef(some_window->Name)` won't work on most child window... because they commonly include `/` in their name which will be treated as escape characters (will aim to change that in the main library).
 
 ----
 
@@ -130,18 +137,18 @@ ctx->SetRef("//Window");
 
 ----
 
-### Using `/` to get to the window of a Base Reference
+### Using the `/` prefix to get to the window of a Base Reference
 
-When using composite path, a leading single-slash `/` may be used to get to root of the window contained in the composite path:
+This is very rarely used. But when using composite path, a leading single-slash `/` may be used to get to root of the window contained in the composite path:
 ```cpp
 ctx->SetRef("Window/Node");
 ctx->ItemClick("/Button");                // Click "//Window/Button" 
-ctx->ItemCheck("Checkbox");               // Click "//Window/Node/Checkbox"
 ctx->ItemCheck("/Node/Checkbox");         // Same as above.
+ctx->ItemCheck("Checkbox");               // Click "//Window/Node/Checkbox"
 ctx->ItemCheck("//Window/Node/Checkbox"); // Same as above.
 ```
 
-(As a future extension, we may add support for trailing `../` sequences to move up one level in the Base Reference)
+(As a future extension, we may add support for leading `../` sequences to move up one level in the Base Reference)
 
 ----
 
@@ -180,9 +187,41 @@ ctx->SetRef(g.HoveredWindow->ID);
 
 ----
 
-### Using `**/` to search by label
+### Using `**/` wildcards to search by full label
 
-(FIXME: to write)
+Consider this GUI code:
+```cpp
+ImGui::Begin("Window");
+ImGui::PushID("something");
+ImGui::PushID(42);
+ImGui::Button("Button");
+ImGui::PopID();
+ImGui::PopID();
+ImGui::End();
+```
+Instead of providing a full named path e.g. `//Window/something/$$42/Button` you may use the `**/` wildcard system:
+```cpp
+ctx->ItemClick("//Window/**/Button");
+```
+We specifically refer to "full label" because you cannot use this to do a partial match:
+```cpp
+ctx->ItemClick("//Window/**utton");  // Will fail
+```
+
+You can use `**/` to cross through child windows boundaries:
+```cpp
+ImGui::Begin("Window");
+ImGui::BeginChild("Canvas");
+ImGui::Button("Button");
+ImGui::EndChild();
+ImGui::End();
+```
+```cpp
+ctx->Setref("Window");
+ctx->ItemClick("**/Button");          // OK. Will click "Button" in the child window.
+```
+
+**Very useful:** you can use `**/` to find an item and then infer a window.
 
 ----
 
@@ -192,7 +231,7 @@ While many identifiers pushed in the Dear ImGui ID stack are strings, it is also
 
 ```cpp
 // Submit 10 buttons
-ImGui::Begin("Window");
+ImGui::Begin("List");
 for (int n = 0; n < 10; n++)
 {
     ImGui::PushID(n);
@@ -205,10 +244,12 @@ ImGui::End();
 As a convenience we provide a syntax to encode numbers/literals into named paths:
 
 ```cpp
-ctx->ItemClick("//Window/$$5/Button"); // Click the 6th button
+ctx->ItemClick("//List/$$5/Button"); // Click the 6th button
 ```
 
-We expect that using the pointer variants of functions pushing to the ID stack (e.g. `PushID(void*)`, `TreeNode(void*, const char* text)`) is likely going to make things tedious in term of accessing items by a unique path name. Out of completeness we however have way to encode pointers using our syntax:
+An encoded literal must constitute the entirety of a section of the named path. `//List/$$5something` is incorrect and will error, whereas `//List/$$5/something` is correct. This is an exception to the suggestion above that single forward slash may be omitted.
+
+Dear ImGui provides functions pushing pointer to the ID stack (e.g. `PushID(void*)`, `TreeNode(void*, const char* text)`). We expect that using them will make things more complicated in term of accessing items by a unique path name. Out of completeness we however have way to encode pointers using the `$$(type)value` syntax:
 
 ```cpp
 MyNode* node = (MyMode*)0x1234FFFF;
@@ -220,7 +261,9 @@ ImGui::PopID();
 ctx->ItemClick("//Window/$$(ptr)0x1234FFFF/Button"); // Click the button
 ```
 
-**Note that you can also use `**/` label based searches to find uniquely label items whenever you don't know their full paths. This is often more convenient.**
+**Note that involving pointer in named paths is likely counterproductive**. Some alternatives:
+- Use `**/label` wildcard search to find uniquely label items without knowing their full path.
+- Use queries such as `ctx->GatherItems()` to list and scan through items in a hierarchy.
 
 ----
 
