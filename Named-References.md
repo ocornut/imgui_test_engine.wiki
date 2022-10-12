@@ -8,8 +8,10 @@ Typical usage:
 ```cpp
 ctx->ItemClick("Button");
 ```
-A `ImGuiTestRef` can hold either the path to an item, either a precomputed item identifier (`ImGuiID` which is hash of an absolute path).
-<BR>**Using named paths is greatly convenient and open many possibilities.** The structure itself is pretty lightweight and straightforward ([see its definition](https://github.com/ocornut/imgui_test_engine/blob/main/imgui_test_engine/imgui_te_context.h#L71)).
+A `ImGuiTestRef` can hold either the path to an item/window, either a precomputed item/window identifier (`ImGuiID` which is hash of an absolute path).
+<BR>**Using named paths is greatly convenient and open many possibilities.** 
+
+The structure itself is pretty lightweight and straightforward ([see its definition](https://github.com/ocornut/imgui_test_engine/blob/main/imgui_test_engine/imgui_te_context.h#L71)). Its short lifetime as function argument means it only holds a pointer to a string.
 
 ### Basic Usage
 
@@ -46,8 +48,9 @@ ctx->ItemClick("A\\/B");                  // Click item called "A/B"
 In order to simplify testing code, it is common to use `SetRef()` to set **Base Reference**:
 ```cpp
 ctx->SetRef("//Window");
-ctx->ItemClick("Button");                 // Relative path (from base provided to SetRef() call) to the button
-ctx->ItemCheck("Node/Checkbox");          // Relative path (from base provided to SetRef() call) to the checkbox
+ctx->ItemClick("Button");                 // Relative path to the button (from base provided to SetRef() call)
+ctx->ItemCheck("Node/Checkbox");          // Relative path to the checkbox (from base provided to SetRef() call)
+ctx->ItemClick("//Window/Button");        // Absolute path to the button
 ```
 
 ### Using `//` to ignore the Base Reference
@@ -80,12 +83,10 @@ ctx->ItemClick("//Window 2/Button 2"); // OK (absolute path)
 
 ctx->SetRef("Window 1");
 ctx->ItemClick("Button 1");            // OK (relative path)
-ctx->ItemClick("Button 2");            // NOT OK (relative path will lead to "//Window 1/Button 2" which doesn't exist)
+ctx->ItemClick("Button 2");            // INCORRECT (relative path will lead to "//Window 1/Button 2" which doesn't exist)
 ctx->ItemClick("//Window 1/Button 1"); // OK (absolute path, unnecessary here but works)
 ctx->ItemClick("//Window 2/Button 2"); // OK (absolute path)
 ```
-
-### Using `SetRef()` with composite paths
 
 As a special measure, all values passed to `SetRef()` are always considered absolute reference, never relative.
 <BR>So those two statements are always equivalent:
@@ -93,6 +94,8 @@ As a special measure, all values passed to `SetRef()` are always considered abso
 ctx->SetRef("Window");
 ctx->SetRef("//Window");
 ```
+
+### Using `SetRef()` with composite paths
 
 The value passed to `SetRef()` doesn't necessarily has to be a window:
 ```cpp
@@ -106,4 +109,49 @@ ctx->SetRef("Window/Node/Chec");
 ctx->ItemCheck("kbox");      // Click "Window/Node/Checkbox": Strongly discouraged!
 ```
 
+When using composite path, a leading single-slash `/` may be used to get to root of the window contained in the composite path:
+```cpp
+ctx->SetRef("Window/Node");
+ctx->ItemClick("/Button");                // Click "//Window/Button" 
+ctx->ItemCheck("Checkbox");               // Click "//Window/Node/Checkbox"
+ctx->ItemCheck("/Node/Checkbox");         // Same as above.
+ctx->ItemCheck("//Window/Node/Checkbox"); // Same as above.
+```
+
 (As a future extension, we may add support for trailing `../` sequences to move up one level in the Base Reference)
+
+### Using the `//$FOCUSED` shortcut
+
+Using a trailing `//$FOCUSED` syntax is a shortcut to access the identifier of the currently focused window.
+
+```cpp
+ctx->ItemClick("Open Popup");             // Click on a button to open a popup
+ctx->SetRef("//$FOCUSED");                // Set our Base Reference as the newly focused window (assuming it is the popup)
+ctx->ItemClick("OK");                     // Click OK in the popup
+```
+
+```cpp
+ctx->WindowClose("//$FOCUSED");           // Close the focused window
+```
+
+Important: using `//$FOCUSED` inside a `SetRef()` calls evaluate and locks the currently focused value at the time of the `SetRef()` call:
+```cpp
+ctx->WindowFocus("Window 1");             // Focus window
+ctx->SetRef("//$FOCUSED");                // Set Base Reference to "Window 1" (`//$FOCUSED` is "translated" at this point);
+ctx->ItemClick("Button 1");               // Click "//Window 1/Button 1"
+ctx->WindowFocus("Window 2");             // Focus another window
+ctx->ItemClick("Button 1");               // Click "//Window 1/Button 1" (NOT "//$FOCUSED/Button 1" which would be "//Window 2/Button 1");
+
+// But outside of SetRef() it will be continuously reevaluated for each call:
+ctx->ItemClick("//$FOCUSED/Button 1");    // INCORRECT: Click "//Window 2/Button 1").
+```
+
+Note that we INTENTIONALLY do not provide the equivalent `//$HOVERED` shortcut to refer to the window hovered by mouse.
+Why? Because it would be extremely fragile to use! While `//$FOCUSED` is technically subject to the same issue, it changes much less frequently and generally following explicit user actions. In our attempts to use `//$HOVERED` it led us to so much confusion and bugs we decided it wasn't worth it. You can however simply use:
+```cpp
+IM_CHECK(g.Hoveredwindow != NULL);
+ctx->SetRef(g.HoveredWindow->ID);
+```
+
+
+### Using `$$123` to easily encode literal values or pointer in a string.
