@@ -64,7 +64,7 @@ ctx->ItemClick("A\\/B");                  // Click item called "A/B"
 
 ### Using `SetRef()` to set a Base Reference
 
-In order to simplify testing code, it is common to use `SetRef()` to set **Base Reference**:
+In order to simplify testing code, it is common to use `SetRef()` to set a **Base Reference**:
 ```cpp
 ctx->SetRef("//Window");                  // Relative paths after this will be based over "//Window".
 ctx->ItemClick("Button");                 // Relative path to the button (from base provided to SetRef() call)
@@ -72,16 +72,22 @@ ctx->ItemCheck("Node/Checkbox");          // Relative path to the checkbox (from
 ctx->ItemClick("//Window/Button");        // Absolute path to the button
 ```
 
-Although it will often be the case, the value passed to `SetRef()` doesn't necessarily has to be a window:
+As `SetRef()` is often set to a window, it is common that window-related calls use an empty `ImGuiTestRef` argument:
+```cpp
+ctx->SetRef("SomeWindow");
+ctx->WindowResize("", ImVec2(100,100));   // Resize "SomeWindow"
+```
+
+But the value passed to `SetRef()` doesn't necessarily have to be a window:
 ```cpp
 ctx->SetRef("Window/Node");
-ctx->ItemCheck("Checkbox");
+ctx->ItemCheck("Checkbox");               // Click "//Window/Node/Checkbox"
 ```
 
 And this bizarre/unnatural example illustrate a property of the hashing:
 ```cpp
 ctx->SetRef("Window/Node/Chec");
-ctx->ItemCheck("kbox");                   // Click "Window/Node/Checkbox" (bizarre and strongly discouraged!)
+ctx->ItemCheck("kbox");                   // Click "//Window/Node/Checkbox" (bizarre and strongly discouraged!)
 ```
 
 As a convenience, a signature variant of `SetRef()` can take `ImGuiWindow*`:
@@ -89,7 +95,7 @@ As a convenience, a signature variant of `SetRef()` can take `ImGuiWindow*`:
 ImGuiWindow* some_window = ...;
 ctx->SetRef(some_window);                 // Same as using ctx->SetRef(some_window ? some_window->ID : 0);
 ```
-It is also provided because `ctx->SetRef(some_window->Name)` won't work on most child window... because they commonly include `/` in their name which will be treated as escape characters (will aim to change that in the main library).
+It is also provided because `ctx->SetRef(some_window->Name)` won't work on most child window... because they commonly include `/` in their name which will be incorrectly be treated as an escape characters (will aim to change that in the main library).
 
 ----
 
@@ -112,7 +118,7 @@ ImGui::Begin("Window 2");
 ImGui::Button("Button 2");
 ImGui::End();
 ```
-And this test code:
+And this Test code:
 ```cpp
 // Default base reference is null so we can omit leading `//`
 ctx->ItemClick("Window 1/Button 1");   // OK (relative path assuming SetRef() value is 0)
@@ -143,8 +149,8 @@ This is very rarely used. But when using composite path, a leading single-slash 
 ```cpp
 ctx->SetRef("Window/Node");
 ctx->ItemClick("/Button");                // Click "//Window/Button" 
-ctx->ItemCheck("/Node/Checkbox");         // Same as above.
 ctx->ItemCheck("Checkbox");               // Click "//Window/Node/Checkbox"
+ctx->ItemCheck("/Node/Checkbox");         // Same as above.
 ctx->ItemCheck("//Window/Node/Checkbox"); // Same as above.
 ```
 
@@ -154,7 +160,7 @@ ctx->ItemCheck("//Window/Node/Checkbox"); // Same as above.
 
 ### Using the `//$FOCUSED` prefix
 
-By using a leading `//$FOCUSED` in a named path, it will be replaced by the name of the currently focused window.the currently focused window.
+By using a leading `//$FOCUSED` in a named path, it will be replaced by the name of the currently focused window.
 
 ```cpp
 ctx->ItemClick("Open Popup");             // Click on a button to open a popup
@@ -221,7 +227,10 @@ ctx->Setref("Window");
 ctx->ItemClick("**/Button");          // OK. Will click "Button" in the child window.
 ```
 
-**Very useful:** you can use `**/` to find an item and then infer a window.
+**Very convenient:** you can use `**/` to find an item and then infer the window from it:
+```cpp
+ctx->SetRef(ctx->ItemInfo("//Window/**/Button")->Window); // Set ref to the child window
+```
 
 ----
 
