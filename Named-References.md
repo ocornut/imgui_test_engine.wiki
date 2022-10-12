@@ -1,17 +1,31 @@
+### Index
+
+- [What is ImGuiTestRef?](#what-is-imguitestref)
+- [Basic usage](#basic-usage)
+- [Using `SetRef()` to set a Base Reference](#using-setref-to-set-a-base-reference)
+- [Using the `//` prefix to ignore a Base Reference](#using-the--prefix-to-ignore-a-base-reference)
+- [Using the `/` prefix to get to the window of a Base Reference](#using-the--prefix-to-get-to-the-window-of-a-base-reference)
+- [Using the `//$FOCUSED` prefix](#using-the-focused-prefix)
+- [Using `**/` to search by label](#using--to-search-by-label)
+- [Using `$$123` to easily encode integers in a string](#using-123-to-easily-encode-integers-in-a-string)
+- [Using `WindowInfo()` to easily access child windows](#using-windowinfo-to-easily-access-child-windows)
+
 ### What is ImGuiTestRef?
 
 Most functions in the `ImGuiTestContext` API are taking a `ImGuiTestRef` argument in order to refer to an item/widget.
 ```cpp
 void ItemClick(ImGuiTestRef ref, ImGuiMouseButton button = 0);
 ```
+A `ImGuiTestRef` is typically constructed implicitly from another type and:
+- can hold the path to an item/window (when constructed from a `const char*`)
+- can hold the ID of an item/window (when constructed from a `ImGuiID`)
+
 Typical usage:
 ```cpp
 ctx->ItemClick("Button");
 ```
-A `ImGuiTestRef` can hold either the path to an item/window, either a precomputed item/window identifier (`ImGuiID` which is hash of an absolute path).
-<BR>**Using named paths is greatly convenient and open many possibilities.** 
-
-The structure itself is pretty lightweight and straightforward ([see its definition](https://github.com/ocornut/imgui_test_engine/blob/main/imgui_test_engine/imgui_te_context.h#L71)). Its short lifetime as function argument means it only holds a pointer to a string.
+**Using named paths is greatly convenient and open many possibilities.** 
+<BR>The structure itself is pretty lightweight and straightforward ([see its definition](https://github.com/ocornut/imgui_test_engine/blob/main/imgui_test_engine/imgui_te_context.h#L71)). Its short lifetime as function argument means it only holds a pointer to a string.
 
 ### Basic Usage
 
@@ -53,7 +67,19 @@ ctx->ItemCheck("Node/Checkbox");          // Relative path to the checkbox (from
 ctx->ItemClick("//Window/Button");        // Absolute path to the button
 ```
 
-### Using `//` to ignore the Base Reference
+Although it will often be the case, the value passed to `SetRef()` doesn't necessarily has to be a window:
+```cpp
+ctx->SetRef("Window/Node");
+ctx->ItemCheck("Checkbox");
+```
+
+And this bizarre/unnatural example illustrate a property of the hashing:
+```cpp
+ctx->SetRef("Window/Node/Chec");
+ctx->ItemCheck("kbox");      // Click "Window/Node/Checkbox" (bizarre and strongly discouraged!)
+```
+
+### Using `//` to ignore a Base Reference
 
 By using a leading `//` in a named paths, the value set in `SetRef()` is ignored.
 
@@ -95,19 +121,7 @@ ctx->SetRef("Window");
 ctx->SetRef("//Window");
 ```
 
-### Using `SetRef()` with composite paths
-
-The value passed to `SetRef()` doesn't necessarily has to be a window:
-```cpp
-ctx->SetRef("Window/Node");
-ctx->ItemCheck("Checkbox");
-```
-
-And this bizarre/unnatural example illustrate a property of the hashing:
-```cpp
-ctx->SetRef("Window/Node/Chec");
-ctx->ItemCheck("kbox");      // Click "Window/Node/Checkbox": Strongly discouraged!
-```
+### Using `/` to get to the window of a Base Reference
 
 When using composite path, a leading single-slash `/` may be used to get to root of the window contained in the composite path:
 ```cpp
@@ -120,9 +134,9 @@ ctx->ItemCheck("//Window/Node/Checkbox"); // Same as above.
 
 (As a future extension, we may add support for trailing `../` sequences to move up one level in the Base Reference)
 
-### Using the `//$FOCUSED` shortcut
+### Using the `//$FOCUSED` prefix
 
-Using a trailing `//$FOCUSED` syntax is a shortcut to access the identifier of the currently focused window.
+Using a leading`//$FOCUSED` syntax is a shortcut to access the identifier of the currently focused window.
 
 ```cpp
 ctx->ItemClick("Open Popup");             // Click on a button to open a popup
@@ -153,7 +167,7 @@ IM_CHECK(g.Hoveredwindow != NULL);
 ctx->SetRef(g.HoveredWindow->ID);
 ```
 
-### Using `**/` to search by label.
+### Using `**/` to search by label
 
 ### Using `$$123` to easily encode integers in a string.
 
@@ -191,5 +205,5 @@ ctx->ItemClick("//Window/$$(ptr)0x1234FFFF/Button"); // Click the button
 
 **Note that you can also use `**/` label based searches to find uniquely label items whenever you don't know their full paths. This is often more convenient.**
 
-### Using `WindowInfo()` to demangle child names.
+### Using `WindowInfo()` to easily access child windows
 
