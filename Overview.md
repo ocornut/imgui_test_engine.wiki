@@ -61,5 +61,5 @@ We can imagine in the future that the `ImGuiTestContext` API can be formalized a
 
 ### Setting Up
 
-See [Setting Up](SettingUp) page.
+See [Setting Up](Setting-Up) page.
 
