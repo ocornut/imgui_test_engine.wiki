@@ -11,6 +11,8 @@
 - [Using `WindowInfo()` to easily access child windows](#using-windowinfo-to-easily-access-child-windows)
 - [Accessing animated/localized `###` identifiers]()
 
+----
+
 ### What is ImGuiTestRef?
 
 Most functions in the `ImGuiTestContext` API are taking a `ImGuiTestRef` argument in order to refer to an item/widget.
@@ -27,6 +29,8 @@ A `ImGuiTestRef` is typically constructed implicitly from another type and:
 
 **Using named paths is greatly convenient and open many possibilities.** 
 <BR>The structure itself is pretty lightweight and straightforward ([see its definition](https://github.com/ocornut/imgui_test_engine/blob/main/imgui_test_engine/imgui_te_context.h#L71)). Its short lifetime as function argument means it only holds a pointer to a string.
+
+----
 
 ### Basic Usage
 
@@ -56,6 +60,8 @@ In case you need to refer to item containing a slash in their name, you'll need 
 ctx->ItemClick("A\\/B");                  // Click item called "A/B"
 ```
 
+----
+
 ### Using `SetRef()` to set a Base Reference
 
 In order to simplify testing code, it is common to use `SetRef()` to set **Base Reference**:
@@ -77,6 +83,8 @@ And this bizarre/unnatural example illustrate a property of the hashing:
 ctx->SetRef("Window/Node/Chec");
 ctx->ItemCheck("kbox");                   // Click "Window/Node/Checkbox" (bizarre and strongly discouraged!)
 ```
+
+----
 
 ### Using the `//` prefix to ignore a Base Reference
 
