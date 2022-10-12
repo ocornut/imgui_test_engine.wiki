@@ -3,8 +3,8 @@
 - [What is ImGuiTestRef?](#what-is-imguitestref)
 - [Basic usage](#basic-usage)
 - [Using `SetRef()` to set a Base Reference](#using-setref-to-set-a-base-reference)
-- [Using the `//` prefix to ignore a Base Reference](#using-the--prefix-to-ignore-a-base-reference)
-- [Using the `/` prefix to get to the window of a Base Reference](#using-the--prefix-to-get-to-the-window-of-a-base-reference)
+- [Using the `//` prefix to use an absolute reference (ignore Base Reference)](#using-the--prefix-to-use-an-absolute-reference-ignore-base-reference)
+- [Using the `/` prefix to use a window-relative reference](#using-the--prefix-to-use-a-window-relative-reference)
 - [Using the `//$FOCUSED` prefix](#using-the-focused-prefix)
 - [Using `**/` wildcards to search by full label](#using--wildcards-to-search-by-full-label)
 - [Using `$$123` to easily encode integers in a string](#using-123-to-easily-encode-integers-in-a-string)
@@ -99,7 +99,7 @@ It is also provided because `ctx->SetRef(some_window->Name)` won't work on most 
 
 ----
 
-### Using the `//` prefix to ignore a Base Reference
+### Using the `//` prefix to use an absolute reference (ignore Base Reference)
 
 By using a leading `//` in a named paths, the value set in `SetRef()` is ignored.
 
@@ -143,7 +143,7 @@ ctx->SetRef("//Window");
 
 ----
 
-### Using the `/` prefix to get to the window of a Base Reference
+### Using the `/` prefix to use a window-relative reference
 
 This is very rarely used. But when using composite path, a leading single-slash `/` may be used to get to root of the window contained in the composite path:
 ```cpp
