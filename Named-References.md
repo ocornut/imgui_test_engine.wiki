@@ -137,21 +137,59 @@ ctx->WindowClose("//$FOCUSED");           // Close the focused window
 Important: using `//$FOCUSED` inside a `SetRef()` calls evaluate and locks the currently focused value at the time of the `SetRef()` call:
 ```cpp
 ctx->WindowFocus("Window 1");             // Focus window
-ctx->SetRef("//$FOCUSED");                // Set Base Reference to "Window 1" (`//$FOCUSED` is "translated" at this point);
+ctx->SetRef("//$FOCUSED");                // Set Base Reference to "Window 1" ("//$FOCUSED" is evaluated this point)
 ctx->ItemClick("Button 1");               // Click "//Window 1/Button 1"
 ctx->WindowFocus("Window 2");             // Focus another window
 ctx->ItemClick("Button 1");               // Click "//Window 1/Button 1" (NOT "//$FOCUSED/Button 1" which would be "//Window 2/Button 1");
 
 // But outside of SetRef() it will be continuously reevaluated for each call:
-ctx->ItemClick("//$FOCUSED/Button 1");    // INCORRECT: Click "//Window 2/Button 1").
+ctx->ItemClick("//$FOCUSED/Button 1");    // INCORRECT: Click "//Window 2/Button 1"
 ```
 
 Note that we INTENTIONALLY do not provide the equivalent `//$HOVERED` shortcut to refer to the window hovered by mouse.
-Why? Because it would be extremely fragile to use! While `//$FOCUSED` is technically subject to the same issue, it changes much less frequently and generally following explicit user actions. In our attempts to use `//$HOVERED` it led us to so much confusion and bugs we decided it wasn't worth it. You can however simply use:
+Why? Because it would be extremely fragile to use! While `//$FOCUSED` is technically subject to the same issue, it changes much less frequently and generally following explicit user actions. In our attempts to use `//$HOVERED` it led us to so much confusion and bugs we decided it wasn't worth it. You can however use:
 ```cpp
 IM_CHECK(g.Hoveredwindow != NULL);
 ctx->SetRef(g.HoveredWindow->ID);
 ```
 
+### Using `**/` to search by label.
 
-### Using `$$123` to easily encode literal values or pointer in a string.
+### Using `$$123` to easily encode integers in a string.
+
+While many identifiers pushed in the Dear ImGui ID stack are strings, it is also common to push integers and pointers when displaying lists, tables and tree nodes.
+
+```cpp
+// Submit 10 buttons
+ImGui::Begin("Window");
+for (int n = 0; n < 10; n++)
+{
+    ImGui::PushID(n);
+    ImGui::Button("Button");
+    ImGui::PopID();
+}
+ImGui::End();
+```
+
+As a convenience we provide a syntax to encode numbers/literals into named paths:
+
+```cpp
+ctx->ItemClick("//Window/$$5/Button"); // Click the 6th button
+```
+
+We expect that using the pointer variants of functions pushing to the ID stack (e.g. `PushID(void*)`, `TreeNode(void*, const char* text)`) is likely going to make things tedious in term of accessing items by a unique path name. Out of completeness we however have way to encode pointers using our syntax:
+
+```cpp
+MyNode* node = (MyMode*)0x1234FFFF;
+ImGui::PushID(node);
+ImGui::Button("Button");
+ImGui::PopID();
+```
+```cpp
+ctx->ItemClick("//Window/$$(ptr)0x1234FFFF/Button"); // Click the button
+```
+
+**Note that you can also use `**/` label based searches to find uniquely label items whenever you don't know their full paths. This is often more convenient.**
+
+### Using `WindowInfo()` to demangle child names.
+
