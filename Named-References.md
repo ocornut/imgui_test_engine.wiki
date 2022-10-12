@@ -9,7 +9,7 @@
 - [Using `**/` to search by label](#using--to-search-by-label)
 - [Using `$$123` to easily encode integers in a string](#using-123-to-easily-encode-integers-in-a-string)
 - [Using `WindowInfo()` to easily access child windows](#using-windowinfo-to-easily-access-child-windows)
-- [Accessing animated/localized `###` identifiers]()
+- [Accessing animated/localized `###` identifiers](#accessing-animatedlocalized--identifiers)
 
 ----
 
@@ -234,7 +234,24 @@ ctx->ItemClick("//Window/$$(ptr)0x1234FFFF/Button"); // Click the button
 
 Consider this GUI code:
 ```cpp
-ImGui::Button("ボタン###button");
+ImGui::Button("ボタン###button1");     // Label is "ボタン", ID is "###button"
+```
+On Dear ImGui side, the `###` operator is used to distinguish a visible label from its identifier.
+To refer to those identifiers you need to include the `###` prefix in your named path:
+
+```cpp
+ctx->ItemClick("button1");            // INCORRECT
+ctx->ItemClick("###button1");         // OK
+ctx->ItemClick("ボタン###button1");    // OK (but unnecessary)
+```
+This constraint may be lifted in the future (without endangering backward compatibility).
+
+In contrast, there's nothing special to consider when using `##` operator:
+```cpp
+ImGui::Button("hello##button2");      // Label is "hello", ID is "hello##button"
+```
+```cpp
+ctx->ItemClick("hello##button2");     // OK. As per the definition of ##, the label is included in ID computation.
 ```
 
 ----
