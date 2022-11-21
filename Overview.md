@@ -13,6 +13,8 @@ It is expected that updates to imgui and imgui_test_engine are synchronized to s
 
 ### An example test
 
+(This test emits its own UI code via the 'GuiFunc' function. When testing your app you may not need the 'GuiFunc' section.)
+
 ```cpp
 void RegisterTests(ImGuiTestEngine* e)
 {
