@@ -1,6 +1,6 @@
 # Index
 
-- [Versioning](#versioning)
+- [Version Requirement](#version-requirement)
 - [References](#references)
 - [Building](#building)
 - [Integrating Library](#integrating-library)
@@ -15,7 +15,7 @@
 - [Setting up custom Coroutines Interface](#setting-up-custom-coroutines-interface)
 - [Processing Results](#processing-results)
 
-## Versioning
+## Version Requirement
 
 It is expected that updates to imgui and imgui_test_engine are synchronized to similar dates. Even though we'll put some effort at supporting it, old versions of imgui_test_engine may not work with newer versions of Dear ImGui, and vice-versa.
 
