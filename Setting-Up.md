@@ -19,6 +19,8 @@
 
 It is expected that updates to imgui and imgui_test_engine are synchronized to similar dates. Even though we'll put some effort at supporting it, old versions of imgui_test_engine may not work with newer versions of Dear ImGui, and vice-versa.
 
+Dear ImGui 1.87+ is required and your backend needs to be submitting IO events via the new API introduced in 1.87 (see [#4921](https://github.com/ocornut/imgui/issues/4921)). If you use a custom backend, updating for it to use the  `io.AddXXXEvent()` functions should be straightforward.
+
 ## References
 
 #### Dear ImGui Test Suite application
