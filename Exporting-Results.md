@@ -17,6 +17,12 @@ As a reference, the [imgui_test_suite](https://github.com/ocornut/imgui_test_eng
 
 You may also call `ImGuiTestEngine_ExportEx()` in your code. Note however that registration in `ImGuiTestEngineIO` ensure that export is done if the application crashes.
 
+### Exporting on Crash
+
+If your application has an existing crash handler, call `ImGuiTestEngine_CrashHandler()` from it to ensure results are exported if the application crashes. For result to be exported you need to fill `test_io.ExportResultsFormat` and `test_io.ExportResultsFilename` fields.
+
+If your application doesn't have an existing crash handler, you may call `ImGuiTestEngine_InstallDefaultCrashHandler()` to register one which will call `ImGuiTestEngine_CrashHandler()`. 
+
 ### Using JUnit with Jenkins
 
 To display test statistics in [Jenkins](https://www.jenkins.io/), follow these steps:
