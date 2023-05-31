@@ -2,7 +2,7 @@
 
 - [Registering Tests](#registering-tests)
 - [Check Macros](#check-macros)
-- [Using Shared Variables](#using-shared-variables)
+- [Accessing your Data](#accessing-your-data)
 - [Named References](#named-references)
 - [ImGuiTestContext API](#imguitestcontext-api)
 
@@ -81,13 +81,26 @@ t->TestFunc = [](ImGuiTestContext* ctx)
 
 ----
 
-### Using Shared Variables
+### Accessing your Data
 
+(1)
+One solution is to set the `void* UserData` field of the structure `ImGuiTest`:
+```cpp
+t = IM_REGISTER_TEST(e, "myapp_tests", "test1"); 
+t->UserData = (void*)my_app; // Associate application pointer when registering
+t->TestFunc = [](ImGuiTestContext* ctx)
+{
+    MyApp* my_app = (MyApp*)ctx->Test->UserData; // Retrieve application pointer when running.
+    [....]
+    // access your data however you need, e.g.
+    IM_CHECK_EQ(my_app.GetSettings()->GridEnabled, true);
+};
+```
+
+(2)
 Depending on the nature of your tests, you may want to share variables between your application or your GuiFunc and your TestFunc.
-
-One solution is to set the `void* UserData` field of the structure `ImGuiTest`.
-
-Another solution is the request the test engine to instantiate a custom structure during the duration of a test running:
+This is mostly only ever useful if you are using a GuiFunc (e.g. for testing your own widgets or dialogs independently from your main application).
+To do this, you can request the test engine to instantiate a custom structure during the duration of a test running:
 
 ```cpp
 struct TestVars { int MyInt = 42; };
@@ -112,6 +125,12 @@ t->TestFunc = [](ImGuiTestContext* ctx)
 ```
 
 As a convenience, we also provide a structure called `ImGuiTestGenericVars` and always available in `ctx->GenericVars`. The structure hold variety of ready-to-use named fields.
+
+(3)
+You can access common widget states via `ctx->ItemIsChecked("my_checkbox")`, `ctx->ItemIsOpened("my_tree_node")` and other status flags emitted by `ctx->ItemInfo()`.
+
+(4)
+We are working on a "screen reader" tool to read text and shapes emitted by widgets, so a future possibility would be to read data from the visual output.
 
 ----
 
