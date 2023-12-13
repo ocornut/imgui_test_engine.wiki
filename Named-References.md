@@ -7,7 +7,7 @@
 - [Using the `/` prefix to use a window-relative reference](#using-the--prefix-to-use-a-window-relative-reference)
 - [Using the `//$FOCUSED` prefix](#using-the-focused-prefix)
 - [Using `**/` wildcards to search by full label](#using--wildcards-to-search-by-full-label)
-- [Using `$$123` to easily encode integers in a string](#using-123-to-easily-encode-integers-in-a-string)
+- [Using `$$123` to easily encode PushID() integers in a string](#using-123-to-easily-encode-pushid-integers-in-a-string)
 - [Using `WindowInfo()` to easily access child windows](#using-windowinfo-to-easily-access-child-windows)
 - [Accessing animated/localized `###` identifiers](#accessing-animatedlocalized--identifiers)
 
@@ -236,7 +236,7 @@ ctx->SetRef(ctx->ItemInfo("//Window/**/Button")->Window); // Set ref to the chil
 
 ----
 
-### Using `$$123` to easily encode integers in a string.
+### Using `$$123` to easily encode PushID() integers in a string.
 
 While many identifiers pushed in the Dear ImGui ID stack are strings, it is also common to push integers and pointers when displaying lists, tables and tree nodes.
 
