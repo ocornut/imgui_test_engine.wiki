@@ -231,7 +231,7 @@ ctx->ItemClick("**/Button");          // OK. Will click "Button" in the child wi
 
 **Very convenient:** you can use `**/` to find an item and then infer the window from it:
 ```cpp
-ctx->SetRef(ctx->ItemInfo("//Window/**/Button")->Window); // Set ref to the child window
+ctx->SetRef(ctx->ItemInfo("//Window/**/Button").Window); // Set ref to the child window
 ```
 
 ----
