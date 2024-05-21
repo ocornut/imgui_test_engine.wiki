@@ -284,7 +284,26 @@ ctx->ItemClick("//Window/$$(ptr)0x1234FFFF/Button"); // Click the button
 
 ### Using `WindowInfo()` to easily access child windows
 
-(FIXME: to write)
+Child windows internally have mangled names (for reasons outside of the scope of this article).
+Consider this GUI code:
+```cpp
+ImGui::Begin("Window");
+ImGui::BeginChild("Child");
+ImGui::Button("Button");
+ImGui::EndChild();
+ImGui::End();
+```
+Unfortunately because of the mangling:
+```cpp
+// Currently doesn't work
+ctx->ItemClick("Window/Child/Button");
+
+// Works
+ctx->SetRef(ctx->WindowInfo("Window/Child")->Window");
+ctx->SetRef("Button");
+```
+
+We are working on finding ways to simplify this further.
 
 ----
 
