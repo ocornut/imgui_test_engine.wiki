@@ -96,7 +96,11 @@ As a convenience, a signature variant of `SetRef()` can take `ImGuiWindow*`:
 ImGuiWindow* some_window = ...;
 ctx->SetRef(some_window);                 // Same as using ctx->SetRef(some_window ? some_window->ID : 0);
 ```
-It is also provided because `ctx->SetRef(some_window->Name)` won't work on most child windows... because they commonly include `/` in their name which will be incorrectly be treated as an escape characters (will aim to change that in the main library).
+It is also provided because `ctx->SetRef(some_window->Name)` won't work on most child windows... because they commonly include `/` in their name which will be incorrectly be treated as an escape characters (will aim to change that in the main library). See [WindowInfo()](#using-windowinfo-to-easily-access-child-windows) section for details:
+```cpp
+ctx->SetRef("ParentWindow/ChildWindow"); // This currently does not work
+ctx->SetRef(ctx->WindowInfo("ParentWinow/ChildWindow")->Window); // This works
+```
 
 ----
 
