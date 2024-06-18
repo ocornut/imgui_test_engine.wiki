@@ -50,7 +50,7 @@ ImGui::CreateContext();
 [...]
 
 // Initialize Test Engine
-ImGuiTestEngine* engine = ImGuiTestEngine_CreateContext(ImGui::GetCurrentContext());
+ImGuiTestEngine* engine = ImGuiTestEngine_CreateContext();
 ImGuiTestEngineIO& test_io = ImGuiTestEngine_GetIO(engine);
 test_io.ConfigVerboseLevel = ImGuiTestVerboseLevel_Info;
 test_io.ConfigVerboseLevelOnError = ImGuiTestVerboseLevel_Debug;
@@ -60,7 +60,7 @@ test_io.ConfigVerboseLevelOnError = ImGuiTestVerboseLevel_Debug;
 RegisterMyTests(engine); // will call IM_REGISTER_TEST() etc.
 
 // Start test engine
-ImGuiTestEngine_Start(engine);
+ImGuiTestEngine_Start(engine, ImGui::GetCurrentContext());
 
 // Optional: use default crash handler. You may use your own crash handler and call ImGuiTestEngine_CrashHandler() from it.
 ImGuiTestEngine_InstallCrashHandler();
