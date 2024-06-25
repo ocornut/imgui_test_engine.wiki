@@ -181,7 +181,7 @@ t->TestFunc = [](ImGuiTestContext* ctx)
 
 **The coroutine will NEVER run in parallel with your main thread: they'll be always waiting each others using a mutex. The coroutine generally only runs a few lines of user code before returning execution to the main thread.**
 
-**Our system is designed to be easily portable: there is no parallelism involved, and regular threads can be used to implement our coroutine interface. There is no need or advantage using real a real low-level coroutine mechanism.**
+**Our system is designed to be easily portable: there is no parallelism involved, and regular threads can be used to implement our coroutine interface. There is no need or advantage to using a real low-level coroutine mechanism.**
 
 You need to provide an implementation for `ImGuiTestCoroutineInterface`:
 
@@ -240,4 +240,4 @@ if (!aborted)
 return (0); // OK
 ```
 
-- You may export tests results in a standardized format. See [Exporting Results](ExportingResults).
+- You may export tests results in a standardized format. See [Exporting Results](https://github.com/ocornut/imgui_test_engine/wiki/Exporting-Results).
