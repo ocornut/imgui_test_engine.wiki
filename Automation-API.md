@@ -152,6 +152,9 @@ ctx->WindowInfo("//Window/Child/SubChild"); // Find child window by short name
 
 ### ImGuiTestContext API
 
-...
+Refer to [imgui_te_context.h](https://github.com/ocornut/imgui_test_engine/blob/main/tests/imgui_te_context.h) 
+
+(TODO)
 
 ----
+
