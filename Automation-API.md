@@ -127,7 +127,7 @@ t->TestFunc = [](ImGuiTestContext* ctx)
 As a convenience, we also provide a structure called `ImGuiTestGenericVars` and always available in `ctx->GenericVars`. The structure hold variety of ready-to-use named fields.
 
 (3)
-You can access common widget states via `ctx->ItemIsChecked("my_checkbox")`, `ctx->ItemIsOpened("my_tree_node")` and other status flags emitted by `ctx->ItemInfo()`.
+You can access common widget states via `ctx->ItemIsChecked("my_checkbox")`, `ctx->ItemIsOpened("my_tree_node")` and other status flags emitted by `ctx->ItemInfo()`. Some helpers such as `ctx->ItemSelectAndReadValue()` can extract data by selecting it and copying it into clipboard.
 
 (4)
 We are working on a "screen reader" tool to read text and shapes emitted by widgets, so a future possibility would be to read data from the visual output.
