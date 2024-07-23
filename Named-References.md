@@ -30,6 +30,18 @@ A `ImGuiTestRef` is typically constructed implicitly from another type and:
 **Using named paths is greatly convenient and open many possibilities.** 
 <BR>The structure itself is pretty lightweight and straightforward ([see its definition](https://github.com/ocornut/imgui_test_engine/blob/main/imgui_test_engine/imgui_te_context.h#L71)). Its short lifetime as function argument means it only holds a pointer to a string.
 
+TL;DR; examples:
+```cpp
+ctx->SetRef("Window");                      // Set Base Reference
+ctx->ItemClick("Button");                   // Relative path
+ctx->ItemClick("Node/Item");                // Relative path (composite)
+ctx->ItemClick("//Window/Button");          // Absolute path
+ctx->ItemClick("//$FOCUSED/Button");        // Relative to focused window
+ctx->ItemClick("//Window/List/$$0/Button"); // Encode literal integer in string, for PushID(int)
+ctx->ItemClick("//Window/**/Button");       // Wildcard search by full label
+ctx->WindowInfo("//Window/Child/SubChild"); // Find child window by short name
+```
+
 ----
 
 ### Basic Usage
