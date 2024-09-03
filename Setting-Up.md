@@ -34,7 +34,7 @@ Dear ImGui 1.87+ is required and your backend needs to be submitting IO events v
 ## Building
 
 - Add to your app/project all source files in `imgui_test_engine/`.
-- Add to your imconfig file `#include "imgui_te_imconfig.h"` or add equivalent configuration directives.
+- In your imconfig file used to compile the main imgui library, add `#include "imgui_te_imconfig.h"` or add configuration directives listed in that file. Basically imgui needs to be compiled with at least `#define IMGUI_ENABLE_TEST_ENGINE`, and maybe other options listed in that file.
 - You need to provide an implementation for `ImGuiTestCoroutineInterface` or you may `#define IMGUI_TEST_ENGINE_ENABLE_COROUTINE_STDTHREAD_IMPL 1` in your configuration file to use a default implementation using `std::thread`. We use `std::thread` as convenience because it is highly portable nowadays (more so than coroutine implementation). See [Setting up coroutines interface](#setting-up-coroutines-interface) for details.
 - Optionally: You may redirect your assert to `IM_TEST_ENGINE_ASSERT()`: we use custom logging + debug break here to facilitate recovery in a debugger. See `imgui_test_suite_imconfig.h` for reference of what we do in the test suite.
 - Optionally: `#define IMGUI_TEST_ENGINE_ENABLE_IMPLOT 1` is in your configuration file to add plotting of performance tests. You need to provide your own copy of implot (imgui_test_suite/ embeds one for our own needs, but imgui_test_engine/ itself does not embed it.).
