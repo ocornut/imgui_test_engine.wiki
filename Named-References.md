@@ -213,6 +213,8 @@ ctx->SetRef(g.HoveredWindow->ID);
 
 ### Using `**/` wildcards to search by full label
 
+(This is only supported for visible/unclipped items)
+
 Consider this GUI code:
 ```cpp
 ImGui::Begin("Window");
