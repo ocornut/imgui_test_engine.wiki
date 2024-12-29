@@ -1,6 +1,7 @@
 # Index
 
 - [Registering Tests](#registering-tests)
+- [Queuing Tests](#queuing-tests)
 - [Check Macros](#check-macros)
 - [Accessing your Data](#accessing-your-data)
 - [Named References](#named-references)
@@ -54,6 +55,43 @@ t->TestFunc = [](ImGuiTestContext* ctx) // Generally provide a Test function whi
 ![demo_test_1](https://user-images.githubusercontent.com/8225057/188597247-82a613d7-5f99-49a4-bac9-8e5879c31583.gif)
 
 ----
+
+### Queuing Tests
+
+Once a test has been registered you can use the Test Engine UI (made visible by calling `ImGuiTestEngine_ShowTestEngineWindows()`) to browse, filter and queue tests.
+
+You may also queue tests programmatically by using the `ImGuiTestEngine_QueueTest()` and `ImGuiTestEngine_QueueTests()` functions:
+
+```cpp
+// Queue a single test
+ImGuiTestEngine_QueueTest(engine, "my_test_name");
+
+// Queue multiple tests
+ImGuiTestEngine_QueueTests(engine, ImGuiTestGroup_Unknown, "all"); // Special identifiers to queue all tests
+ImGuiTestEngine_QueueTests(engine, ImGuiTestGroup_Unknown, "my_tests_"); // Use filtering/pattern matching
+```
+
+About filtering and pattern matching:
+
+- A cuery is composed of one or more comma-separated filter terms optionally prefixed/suffixed with modifiers.
+- Available modifiers:
+  - '-' prefix excludes tests matched by the term.
+  - '^' prefix anchors term matching to the start of the string.
+  - '$' suffix anchors term matching to the end of the string.
+- Special keywords:
+   - "all"   : all tests, no matter what group they are in.
+   - "tests" : tests in ImGuiTestGroup_Tests group.
+   - "perfs" : tests in ImGuiTestGroup_Perfs group.
+- Example queries:
+   - ""      : empty query matches no tests.
+   - "^nav_" : all tests with name starting with "nav_".
+   - "_nav$" : all tests with name ending with "_nav".
+   - "-xxx"  : all tests and perfs that do not contain "xxx".
+   - "tests,-scroll,-^nav_" : all tests (but no perfs) that do not contain "scroll" in their name and does not start with "nav_".
+
+Note: while we borrowed ^ and $ from regex conventions, we do not support actual regex syntax except for behavior of these two modifiers.
+
+---
 
 ### Check Macros
 
