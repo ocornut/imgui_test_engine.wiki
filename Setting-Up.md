@@ -8,6 +8,7 @@
   - [Shutdown](#shutdown)
   - [Main Loop](#main-loop)
   - [What Happens Internally...](#what-happens-internally)
+- [Registering and Queuing Tests](#registering-and-queuing-tests)
 - [Other I/O](#other-io)
   - [Useful APIs](#useful-apis)
   - [Running at Maximum Speed](#running-at-maximum-speed)
@@ -120,6 +121,81 @@ void ImGuiTestEngine_PostNewFrame()
 ```
 
 When automation is running, a few selected lightweight hooks are enabled in the core library. Some queries are intently designed in a way to not make the library meaningful slower when automation is running (e.g. some queries are done over multiple frames so the low-level levels can early out with a single compare and without need to do scanning or searches operations).
+
+## Registering and Queuing Tests
+
+Tests are registered via the `IM_REGISTER_TEST()` macro.
+
+```cpp
+IM_REGISTER_TEST(ImGuiTestEngine* engine, const char* test_category, const char* test_name);
+```
+
+(This internally uses `ImGuiTestEngine_RegisterTest()` but we use a macro so we can record the source file/line of tests, making it convenient in the interactive UI to preview test source code. Please always use the macro!)
+
+Registering an example test:
+
+```cpp
+t = IM_REGISTER_TEST(e, "demo_tests", "test1");
+t->GuiFunc = [](ImGuiTestContext* ctx) // Optionally provide a GUI function in addition to your application GUI
+{
+    ImGui::Begin("Test Window", NULL, ImGuiWindowFlags_NoSavedSettings);
+    ImGui::Text("Hello, automation world");
+    ImGui::Button("Click Me");
+    if (ImGui::TreeNode("Node"))
+    {
+        static bool b = false;
+        ImGui::Checkbox("Checkbox", &b);
+        ImGui::TreePop();
+    }
+    ImGui::End();
+};
+t->TestFunc = [](ImGuiTestContext* ctx) // Generally provide a Test function which will drive the test.
+{
+    ctx->SetRef("Test Window");
+    ctx->ItemClick("Click Me");
+    ctx->ItemOpen("Node"); // Optional as ItemCheck("Node/Checkbox") can do it automatically
+    ctx->ItemCheck("Node/Checkbox");
+    ctx->ItemUncheck("Node/Checkbox");
+};
+```
+![demo_test_1](https://user-images.githubusercontent.com/8225057/188597247-82a613d7-5f99-49a4-bac9-8e5879c31583.gif)
+
+----
+
+### Queuing Tests
+
+Once a test has been registered you can use the Test Engine UI (made visible by calling `ImGuiTestEngine_ShowTestEngineWindows()`) to browse, filter and queue tests.
+
+You may also queue tests programmatically by using the `ImGuiTestEngine_QueueTest()` and `ImGuiTestEngine_QueueTests()` functions:
+
+```cpp
+// Queue a single test
+ImGuiTestEngine_QueueTest(engine, "my_test_name");
+
+// Queue multiple tests
+ImGuiTestEngine_QueueTests(engine, ImGuiTestGroup_Unknown, "all"); // Special identifiers to queue all tests
+ImGuiTestEngine_QueueTests(engine, ImGuiTestGroup_Unknown, "my_tests_"); // Use filtering/pattern matching
+```
+
+**About filtering and pattern matching:**
+
+- A query is composed of one or more comma-separated filter terms optionally prefixed/suffixed with modifiers.
+- Available modifiers:
+  - '-' prefix excludes tests matched by the term.
+  - '^' prefix anchors term matching to the start of the string.
+  - '$' suffix anchors term matching to the end of the string.
+- Special keywords:
+   - "all"   : all tests, no matter what group they are in.
+   - "tests" : tests in ImGuiTestGroup_Tests group.
+   - "perfs" : tests in ImGuiTestGroup_Perfs group.
+- Example queries:
+   - ""      : empty query matches no tests.
+   - "^nav_" : all tests with name starting with "nav_".
+   - "_nav$" : all tests with name ending with "_nav".
+   - "-xxx"  : all tests and perfs that do not contain "xxx".
+   - "tests,-scroll,-^nav_" : all tests (but no perfs) that do not contain "scroll" in their name and does not start with "nav_".
+
+Note: while we borrowed ^ and $ from regex conventions, we do not support actual regex syntax except for behavior of these two modifiers.
 
 ## Other I/O
 
