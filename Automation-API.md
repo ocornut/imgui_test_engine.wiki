@@ -64,14 +64,13 @@ t->TestFunc = [](ImGuiTestContext* ctx)
 ```
 
 (2)
-You can access common widget states via `ctx->ItemIsChecked("my_checkbox")`, `ctx->ItemIsOpened("my_tree_node")` and other status flags emitted by `ctx->ItemInfo()`. You can use `ctx->ItemSelectAndReadValue()` and `ctx->ItemSelectAndReadString()` to extract data from a SliderXXX/DragXXX/InputXXX item:
+You can access common widget states via `ctx->ItemIsChecked("my_checkbox")`, `ctx->ItemIsOpened("my_tree_node")` and other status flags emitted by `ctx->ItemInfo()`. You can use `ctx->ItemReadAsInt()`, `ctx->ItemReadAsFloat()`, `ctx->ItemReadAsString()`, etc functions to extract data from a SliderXXX/DragXXX/InputXXX item:
 
 ```cpp
-const char* str = ctx->ItemSelectAndReadString("MyTextField");
+const char* str = ctx->ItemReadAsString(MyTextField");
 IM_CHECK_STR_EQ(str, "expected value");
 
-int v;
-ctx->ItemSelectAndReadString("MySlider", &v);
+int v = ctx->ItemReadAsInt("MySlider", &v);
 IM_CHECK_EQ(v, 42);
 ```
 
