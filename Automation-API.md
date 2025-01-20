@@ -64,6 +64,18 @@ t->TestFunc = [](ImGuiTestContext* ctx)
 ```
 
 (2)
+You can access common widget states via `ctx->ItemIsChecked("my_checkbox")`, `ctx->ItemIsOpened("my_tree_node")` and other status flags emitted by `ctx->ItemInfo()`. You can use `ctx->ItemSelectAndReadValue()` and `ctx->ItemSelectAndReadString()` to extract data from a SliderXXX/DragXXX/InputXXX item:
+
+```cpp
+const char* str = ctx->ItemSelectAndReadString("MyTextField");
+IM_CHECK_STR_EQ(str, "expected value");
+
+int v;
+ctx->ItemSelectAndReadString("MySlider", &v);
+IM_CHECK_EQ(v, 42);
+```
+
+(3)
 Depending on the nature of your tests, you may want to share variables between your application or your GuiFunc and your TestFunc.
 This is mostly only ever useful if you are using a GuiFunc (e.g. for testing your own widgets or dialogs independently from your main application).
 To do this, you can request the test engine to instantiate a custom structure during the duration of a test running:
@@ -91,9 +103,6 @@ t->TestFunc = [](ImGuiTestContext* ctx)
 ```
 
 As a convenience, we also provide a structure called `ImGuiTestGenericVars` and always available in `ctx->GenericVars`. The structure hold variety of ready-to-use named fields.
-
-(3)
-You can access common widget states via `ctx->ItemIsChecked("my_checkbox")`, `ctx->ItemIsOpened("my_tree_node")` and other status flags emitted by `ctx->ItemInfo()`. Some helpers such as `ctx->ItemSelectAndReadValue()` can extract data by selecting it and copying it into clipboard.
 
 (4)
 We are working on a "screen reader" tool to read text and shapes emitted by widgets, so a future possibility would be to read data from the visual output.
