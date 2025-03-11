@@ -4,4 +4,4 @@
 - [[Named References]] (all nice uses of ImGuiTestRef)
 - [[Exporting Results|Exporting-Results]] (as JUnit, etc.)
 - [[Screen & Video Captures|Screen-and-Video-Captures]]
-- [[Language Bindings|Language-Bindings]]
+- [[Language Bindings|Bindings]]
