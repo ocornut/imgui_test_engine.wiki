@@ -7,7 +7,7 @@ To export test results in this format, configure test engine as follows:
 
 ```cpp
 ImGuiTestEngineIO& test_io = ImGuiTestEngine_GetIO(engine);
-test_io.ExportResultsFile = "output_file.xml";
+test_io.ExportResultsFilename = "output_file.xml";
 test_io.ExportResultsFormat = ImGuiTestEngineExportFormat_JUnitXml;
 ```
 
