@@ -1,4 +1,3 @@
-# Testing Dear ImGui
 The `imgui_test_suite` part of the test engine is used to test Dear ImGui itself. These instructions help you to easily check your work against the standard suite of tests.
 ## Building
 The repositories `imgui` and `imgui_test_engine` should be cloned side-by-side into the same directory:
