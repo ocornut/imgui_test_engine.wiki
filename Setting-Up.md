@@ -92,9 +92,11 @@ while (app_running)
    ImGuiTestEngine_ShowTestEngineWindows();
 
    // Rendering
-   my_rendering_backend_swap();
+   my_rendering()
 
-   // Call after your rendering. This is mostly to support screen/video capturing features.
+   // Call ImGuiTestEngine_PostSwap() after your rendering. This is mostly to support screen/video capturing features.
+   ImGuiTestEngine_PreSwap(engine);
+   present();
    ImGuiTestEngine_PostSwap(engine);
 }
 ```
