@@ -75,7 +75,7 @@ ImGuiTestEngine_Stop(engine);
 
 // We shutdown the Dear ImGui context _before_ the test engine context, so .ini data may be saved.
 ImGui::DestroyContext();
-ImGuiTestEngine_ShutdownContext(engine);
+ImGuiTestEngine_DestroyContext(engine);
 ```
 
 #### Main loop
